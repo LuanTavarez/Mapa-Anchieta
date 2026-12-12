@@ -3266,6 +3266,24 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
   if (TOUR_PEND || (!visto && !/semtour/.test(location.hash) && !/debug(?!-tour)/.test(location.hash))){ TOUR_PEND = false; setTimeout(tourIniciar, 1300); } else abrirDestinos(); // espera o letreiro de abertura sumir
 }
 
+/* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
+var VERSAO = '4029c614e151';
+(function(){
+  if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
+  var avisou = false, ultChk = 0, saiu = 0;
+  function checar(volta){
+    if (Date.now() - ultChk < 60000) return; ultChk = Date.now();
+    fetch('versao.txt?t=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
+      v = (v || '').trim(); if (!v || v === VERSAO) return;
+      if (naTelaInicial() || (volta && saiu && Date.now() - saiu > 10 * 60000)){ location.reload(); return; } // ninguém perde nada: recarrega já
+      if (!avisou){ avisou = true; legenda('🔄 Saiu uma versão nova do mapa. Ela entra sozinha na próxima vez que você abrir.', '', 4200); }
+    }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) saiu = Date.now(); else checar(true); });
+  setInterval(function(){ if (!document.hidden) checar(false); }, 30 * 60000);
+  setTimeout(function(){ checar(false); }, 4000);
+})();
+
 /* ---------- compartilhar com colegas: link, QR Code, WhatsApp e cartaz A4 ---------- */
 var INSTALAR = null;
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); INSTALAR = e; });
