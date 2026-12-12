@@ -15,10 +15,10 @@ Ferramenta de apoio à Segurança do Trabalho. Não é um canal oficial da Volks
 
 ## Como colocar no ar (GitHub Pages, grátis)
 
-1. No GitHub: **New repository** → nome `mapa-anchieta` → **Public** → **Create repository**.
+1. No GitHub: **New repository** → nome `Mapa-Anchieta` → **Public** → **Create repository**.
 2. Clique em **uploading an existing file**, arraste todos os arquivos desta pasta e clique em **Commit changes**.
 3. **Settings** → **Pages** → em *Branch*, escolha `main` e `/ (root)` → **Save**.
-4. Em 1 ou 2 minutos o mapa abre em **https://luantavarez.github.io/mapa-anchieta/**
+4. Em 1 ou 2 minutos o mapa abre em **https://luantavarez.github.io/Mapa-Anchieta/**
 
 O GPS do celular só funciona por um endereço `https://`, por isso o mapa precisa estar publicado.
 A página pede aos buscadores para não indexá-la: quem usa chega pelo link ou pelo QR Code.
