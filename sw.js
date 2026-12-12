@@ -1,6 +1,6 @@
 /* Mapa Anchieta: guarda o mapa no celular para abrir mesmo sem internet.
    A página sempre tenta a versão mais nova primeiro; sem rede, usa a guardada. */
-var CACHE = 'mapa-anchieta-v1';
+var CACHE = 'mapa-anchieta-v2';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', 'manifest.webmanifest', 'icone-192.png']); }).then(function () { return self.skipWaiting(); }));
 });

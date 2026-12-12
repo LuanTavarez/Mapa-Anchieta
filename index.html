@@ -367,6 +367,26 @@
   .cz ol li::before{ counter-increment:c; content:counter(c); position:absolute; left:0; top:-.6mm; width:9mm; height:9mm; border-radius:50%; background:#001E50; color:#fff; font:800 5.4mm/9mm var(--f-hud); text-align:center; }
   .czSeg{ margin:auto 0 0; width:100%; box-sizing:border-box; padding:4mm 6mm; border-radius:4mm; background:#e9f7ef; border-left:3mm solid #1f8f4e; font:600 4.6mm/1.35 var(--f-texto); text-align:left; }
   .czCred{ margin:4mm 0 0; font:600 3.6mm var(--f-hud); letter-spacing:.1em; text-transform:uppercase; color:#4a5a75; }
+  /* ajuda por aparelho */
+  .dispo{ display:flex; gap:6px; margin:4px 0 12px; padding:4px; background:rgba(255,255,255,.06); border-radius:12px; }
+  .dispo button{ flex:1; padding:9px 8px; border:0; border-radius:9px; background:transparent; color:var(--suave); font:700 14px var(--f-texto); cursor:pointer; }
+  .dispo button.on{ background:#fff; color:var(--vw); }
+  .grade kbd{ display:inline-block; min-width:1.5em; padding:0 .35em; margin:0 1px; border:1px solid rgba(255,255,255,.35); border-bottom-width:2px; border-radius:5px; font:700 .85em var(--f-texto); color:#fff; text-align:center; }
+  /* tour guiado */
+  #tour{ position:fixed; inset:0; z-index:45; }
+  #tour[hidden]{ display:none; }
+  #tour .tFuro{ position:fixed; box-shadow:0 0 0 9999px rgba(0,10,30,.74); border:2px solid #7cc8ff; transition:all .3s ease; pointer-events:none; }
+  #tour .tBalao{ position:fixed; background:#fff; color:#0b1d3a; border-radius:16px; padding:14px 16px 12px; box-shadow:0 10px 30px rgba(0,0,0,.45); transition:top .3s ease, left .3s ease; }
+  #tour .tN{ font:700 12px var(--f-texto); color:#4a6a9a; letter-spacing:.04em; }
+  #tour h4{ margin:2px 0 6px; font:800 19px var(--f-hud); color:var(--vw); letter-spacing:.03em; text-transform:uppercase; }
+  #tour p{ margin:0 0 12px; font:500 15px/1.42 var(--f-texto); }
+  #tour p b{ color:var(--vw); }
+  #tour kbd{ display:inline-block; padding:0 .35em; border:1px solid #9ab; border-bottom-width:2px; border-radius:5px; font:700 .85em var(--f-texto); }
+  #tour .tBts{ display:flex; gap:6px; }
+  #tour .tBts .pequeno{ min-width:0; padding:10px 8px; font-size:15px; }
+  #tour .tBts .sec{ background:#e8eef7; color:var(--vw); border:0; }
+  #tour #tPular{ flex:0 0 auto; background:transparent; color:#4a6a9a; } #tour #tVolta{ flex:0 0 48px; } #tour #tVolta[hidden]{ display:none; }
+  #tour .pequeno:not(.sec){ background:var(--vw); color:#fff; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vwNeg" viewBox="0 0 1000 1000"><circle cx="500" cy="500" r="496" fill="#001E50"/><path fill="#fff" fill-rule="evenodd" d="M467 997C427 993 405 990 389 986C386 985 381 984 378 983C376 982 370 981 366 980C363 979 357 977 354 977C350 975 328 968 314 963C312 962 306 959 300 957C295 954 291 952 290 952C286 952 226 918 214 909C212 907 209 904 206 903C198 897 175 878 161 865C108 816 64 753 38 689C37 687 36 683 35 680C34 678 32 674 31 670C30 666 28 663 28 662C27 661 27 658 26 656C26 654 24 650 24 648C23 645 21 640 21 638C20 635 18 630 18 627C17 624 16 619 15 617C15 615 14 610 13 608C11 597 9 589 8 581C7 576 7 572 6 572C6 571 5 560 3 546C0 516 0 486 2 464C3 456 4 446 4 442C5 438 6 431 6 426C11 402 12 393 14 389C14 387 15 384 15 382C15 381 16 377 17 374C18 370 20 363 21 358C24 350 25 347 28 339C28 337 31 330 33 324C35 317 38 310 39 309C39 308 41 304 42 302C67 241 111 180 161 134C180 116 181 115 212 92C229 79 271 55 292 46C295 45 299 43 300 42C309 39 319 35 322 33C325 33 330 31 334 29C337 28 342 26 344 26C345 26 347 25 348 25C348 24 353 23 358 22C363 20 369 18 372 18C374 17 378 16 380 15C383 15 387 14 389 14C393 12 402 11 426 6C431 6 441 5 448 4C455 3 462 3 463 2C464 2 472 2 482 1C512 -1 550 2 594 10C600 11 608 13 610 14C612 14 616 15 618 15C621 16 625 17 627 18C629 18 634 20 637 20C647 23 660 27 662 28C663 29 666 30 670 31C674 32 678 34 680 35C683 36 687 37 689 38C773 72 850 133 906 211C922 233 942 268 953 292C954 294 956 300 958 303C960 307 962 312 963 314C968 328 975 350 977 354C977 357 979 363 980 366C981 370 982 376 983 378C984 381 985 386 986 389C987 394 987 397 990 411C999 461 1000 529 993 572C992 577 991 583 990 587C988 598 986 609 986 610C985 610 985 613 984 616C983 619 982 624 982 626C981 629 979 636 978 640C975 649 970 663 966 676C964 680 963 685 962 686C962 687 960 690 960 692C959 693 958 695 958 695C958 696 953 707 946 722C901 815 814 901 722 946C703 955 694 959 693 959C692 959 691 959 690 960C690 960 687 962 685 962C665 970 648 975 640 978C636 979 629 981 626 982C624 982 619 983 616 984C613 985 610 985 610 986C609 986 595 989 572 993C545 997 489 999 467 997ZM536 938C552 937 564 935 588 930C611 926 652 913 674 903C686 897 703 889 708 886C712 884 717 881 719 879C744 866 792 828 814 804C831 786 838 778 844 770C862 746 865 742 870 734C873 729 876 723 878 721C879 719 881 716 881 716C889 705 910 657 918 634C919 629 921 624 921 622C926 609 930 588 936 556C942 519 940 457 932 419C931 414 929 406 928 402C927 394 924 383 921 377C921 375 920 372 919 370C919 365 915 358 914 358C913 358 910 363 896 390C889 404 881 419 878 426C875 432 867 447 861 459C849 483 838 502 827 526C823 533 815 549 809 560C775 625 768 640 753 668C749 676 740 693 733 708C726 722 717 739 713 746C710 752 703 766 697 777C692 788 684 802 681 809C677 816 671 829 666 838C655 859 654 861 649 864C644 867 638 866 633 863C630 860 623 849 612 822C606 808 604 805 596 788C593 782 591 777 591 776C591 776 589 772 586 767C584 761 580 753 578 747C575 742 573 738 573 737C573 737 571 733 565 720C562 713 559 707 555 697C553 694 550 688 548 683C546 678 544 674 544 674C544 673 542 669 539 663C530 644 527 637 527 637C527 636 525 632 523 627C515 611 513 607 510 599C505 588 502 584 500 584C496 584 495 586 485 608C481 617 476 628 474 632C472 636 469 644 467 648C465 653 462 659 461 662C460 664 458 668 457 671C455 674 453 679 452 682C450 685 448 691 446 695C444 699 441 706 439 710C437 714 435 719 435 720C431 727 429 733 425 742C423 746 418 758 414 766C410 775 405 787 402 792C400 797 398 801 398 802C398 802 397 804 396 806C396 807 393 812 392 816C390 820 387 826 386 828C385 831 383 836 381 838C372 859 368 864 362 866C353 867 348 863 340 848C331 830 317 802 312 792C309 787 301 773 295 761C289 749 281 732 276 724C271 715 263 699 258 689C253 679 244 662 239 652C234 641 225 624 220 614C215 605 207 589 202 580C197 570 189 554 184 544C174 525 164 506 152 483C148 476 140 459 133 446C126 432 116 413 111 402C106 392 99 378 95 372C92 366 89 361 88 360C86 358 84 360 83 363C83 364 81 370 80 376C78 383 75 392 74 396C73 401 71 409 70 414C69 419 67 428 67 434C66 440 64 450 64 456C59 486 61 532 67 570C70 587 75 608 78 618C78 620 80 626 81 630C95 673 121 725 142 752C144 754 149 761 153 767C158 774 163 780 164 781C166 783 173 791 183 802C213 835 268 876 308 895C312 897 319 900 323 902C332 906 357 916 359 916C360 916 362 917 365 918C370 920 375 921 388 925C435 938 483 942 536 938ZM360 702C361 701 363 697 364 693C366 689 369 683 371 679C373 675 377 665 380 658C383 651 388 641 390 637C398 620 406 601 410 592C412 587 415 580 417 576C425 559 431 546 435 537C444 517 449 507 452 505C456 503 540 503 546 505C549 506 552 511 557 520C558 524 561 530 563 534C564 538 566 541 566 542C566 542 568 545 570 550C572 554 574 559 575 562C576 564 579 570 581 575C584 580 589 591 592 600C596 608 600 617 602 621C604 624 605 627 605 627C605 628 606 631 608 634C610 638 614 647 618 655C621 664 626 674 628 678C630 683 633 689 635 693C639 703 641 705 644 705C647 705 647 705 661 678C676 649 687 628 695 612C712 579 718 567 726 552C731 543 737 531 740 524C744 518 751 505 756 495C772 464 782 444 788 432C791 426 799 411 805 399C812 387 818 374 820 370C822 366 829 354 835 342C841 329 849 315 852 309C874 267 873 271 862 254C838 219 801 180 768 154C742 134 713 115 710 116C708 117 708 117 701 132C699 138 695 147 692 153C689 159 687 163 687 164C687 164 685 168 683 173C678 182 674 193 670 200C669 203 666 209 663 215C660 221 658 226 658 227C658 227 649 247 641 263C639 268 637 272 637 272C637 273 635 277 633 282C630 287 625 298 621 306C618 315 613 326 610 332C607 338 605 342 605 343C605 343 603 347 601 352C592 370 589 377 585 386C583 391 580 398 578 402C576 406 572 415 569 422C556 450 554 455 551 458C547 465 550 465 499 465L454 465L451 463C448 460 444 452 432 426C431 424 427 415 423 407C419 398 416 392 416 391C416 391 414 388 413 384C403 364 398 353 398 353C398 352 396 347 393 341C390 335 387 329 386 326C385 324 382 318 380 314C378 309 375 302 373 298C372 295 369 290 367 286C366 282 360 270 355 260C337 220 334 214 328 201C325 196 323 191 323 191C323 190 320 185 317 178C314 172 311 165 310 163C309 161 307 155 304 150C302 146 299 138 297 134C288 115 288 115 283 118C229 148 181 191 146 240C128 264 124 271 127 274C127 274 132 283 138 294C143 304 148 314 149 316C150 317 155 327 160 336C165 346 171 358 173 362C175 365 180 375 184 382C188 390 194 401 197 408C200 414 207 426 211 436C216 445 223 457 226 462C234 479 242 494 252 514C258 525 264 537 266 541C269 545 274 555 277 562C281 570 286 578 287 581C289 584 294 594 299 603C303 612 310 624 313 630C315 635 321 646 325 654C352 707 351 705 354 705C356 706 358 705 360 702ZM502 384C504 382 508 375 517 354C519 351 522 345 524 340C526 335 529 328 531 324C533 321 536 313 539 308C541 303 545 294 548 288C557 269 558 266 564 254C567 248 569 243 569 243C569 242 578 223 590 197C592 193 594 189 594 188C594 188 596 183 599 177C606 162 610 155 613 148C616 141 619 135 627 118C639 91 641 86 640 85C638 83 634 81 620 78C616 76 610 74 609 74C608 73 604 72 602 72C599 72 592 70 588 69C583 68 576 66 572 66C568 65 562 64 557 63C552 63 540 62 530 61C521 60 510 60 507 59C501 59 466 61 454 62C450 63 442 64 438 64C433 65 425 66 420 67C416 68 409 70 404 71C400 72 392 74 386 75C381 77 375 79 373 79C367 81 360 84 359 85C358 86 359 89 361 93C362 96 364 100 365 102C367 107 371 116 379 132C382 138 386 148 389 154C392 160 395 168 397 172C399 177 402 182 403 184C404 187 408 195 412 203C416 212 419 218 419 219C419 219 421 224 424 230C429 241 432 246 437 258C446 278 450 286 458 302C460 307 462 311 462 312C462 312 464 317 467 323C473 334 474 337 481 352C484 360 489 370 493 378C496 385 499 386 502 384Z"/></symbol></svg>
@@ -2046,7 +2066,7 @@ function comecar(){
   destravarSom(); INTRO = false; aplicarEstadoRiscos(); prepararMini(); objetivo(null); respawn('portaria'); PAUSA = false; CAM.z = 0.6;
   setTimeout(prepararMapa, 1800);
   banner(MODO_MAPA ? 'MAPA ANCHIETA' : 'GRAND TURNO SEGURO', MODO_MAPA ? 'Mapa e GPS da planta' : 'Bom turno, ' + ((DB.nome || 'colaborador').split(' ')[0]), 'ok', 2600);
-  if (MODO_MAPA){ setTimeout(abrirDestinos, 1500); return; }
+  if (MODO_MAPA){ setTimeout(typeof inicioMapa === 'function' ? inicioMapa : abrirDestinos, 1500); return; }
   setTimeout(function(){ legenda(Object.keys(DB.missoes).length ? 'Bem-vindo de volta! Missões em <b>amarelo</b> no mapa.' : 'Comece pela <b>Missão 1</b>: siga a <b>seta amarela</b> até a Ala 2. Carrinhos elétricos e o <b>ônibus interno</b> ajudam a atravessar a planta.', '', 5000); }, 2700);
 }
 $('nome').value = DB.nome || '';
@@ -2077,18 +2097,30 @@ var APP = { nome:'Mapa Anchieta', sub:'GPS da planta', url:'https://luantavarez.
 if (APP.url.indexOf('/*') === 0) APP.url = '';
 
 /* ---------- como usar (tela inicial e menu) ---------- */
-function htmlComoUsar(){
-  return '<div><b>Abra o mapa</b>Toque em <b>Abrir o mapa</b>. A lista de destinos abre sozinha.</div>' +
-    '<div><b>Diga onde você está</b>No alto da lista, em <b>Você está em… · Mudar</b>: escolha o local na lista, toque no ponto do mapa ou use <b>◎ GPS</b>.</div>' +
-    '<div><b>Escolha o destino</b>Pesquise pelo nome (ex.: <i>Ala 13</i>, <i>portaria</i>, <i>estacionamento</i>) ou procure pela Ala.</div>' +
-    '<div><b>Confira a rota</b>Aparecem o caminho e o tempo 🚶 a pé e 🚗 de carro. Escolha um e toque em <b>▶ Iniciar</b>.</div>' +
+var DISP = TOQUE ? 'cel' : 'pc'; // aparelho mostrado na ajuda (o usuário pode trocar)
+function htmlComoUsar(dev){
+  var cel = (dev || DISP) === 'cel';
+  return '<div><b>Abra o mapa</b>' + (cel ? 'Toque' : 'Clique') + ' em <b>Abrir o mapa</b>. Na primeira vez, um tour rápido mostra cada botão. A lista de destinos abre em seguida.</div>' +
+    '<div><b>Diga onde você está</b>' + (cel ? 'Toque' : 'Clique') + ' em <b>◎</b> e permita a localização: o mapa já vem calibrado com o GPS da planta. Sem GPS, use <b>Você está em… · Mudar</b> no alto da lista.</div>' +
+    '<div><b>Escolha o destino</b>' + (cel ? 'Toque' : 'Clique') + ' na barra 🔍 lá em cima e pesquise pelo nome (ex.: <i>Ala 13</i>, <i>portaria</i>, <i>estacionamento</i>).' + (cel ? '' : ' Atalho: <kbd>G</kbd>.') + '</div>' +
+    '<div><b>Confira a rota</b>Aparecem o caminho e o tempo 🚶 a pé e 🚗 de carro, em metros reais. Escolha um e ' + (cel ? 'toque' : 'clique') + ' em <b>▶ Iniciar</b>.</div>' +
     '<div><b>Siga o GPS</b>O painel azul mostra a próxima curva e quantos metros faltam. A voz avisa as curvas (🔊 liga e desliga). Saiu da rota? Ele refaz o caminho.</div>' +
-    '<div><b>Sem sinal de GPS</b>' + (TOQUE ? 'Arraste o controle redondo' : 'Use as setas ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>') + ' para mover sua seta pelo mapa. Útil dentro dos prédios, onde o sinal some.</div>' +
-    '<div><b>Mapa grande</b>' + (TOQUE ? 'Botão 🗺️' : 'Botão 🗺️ ou <kbd>M</kbd>') + ': arraste, aproxime e toque num ponto para ir até lá.</div>' +
+    (cel ? '<div><b>Ande tocando no mapa</b>Toque em qualquer ponto: o boneco vai sozinho até lá pelas faixas verdes e travessias. Para andar à mão, arraste o <b>controle redondo</b> no canto: de leve anda devagar, até a borda anda rápido.</div>'
+         : '<div><b>Ande clicando no mapa</b>Clique em qualquer ponto: o boneco vai sozinho até lá pelas faixas verdes e travessias. Para andar à mão, use as setas ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> (<kbd>Shift</kbd> apressa o passo).</div>') +
+    '<div><b>Mapa grande</b>' + (cel ? 'Botão 🗺️: arraste com um dedo, aproxime com dois (pinça) e toque num ponto para ir até lá.' : 'Botão 🗺️ ou <kbd>M</kbd>: arraste com o mouse, use a rodinha para aproximar e clique num ponto para ir até lá.') + '</div>' +
     '<div><b>Rota segura</b>A pé: faixa verde e travessia só na faixa zebrada. Veículos: 20 km/h, fora das faixas verdes e da produção.</div>' +
-    '<div class="extra"><b>📍 GPS do celular</b>Abra pelo link (https) e toque em <b>Permitir</b> quando o celular pedir a localização. Ao ar livre a precisão é melhor.</div>' +
-    '<div class="extra"><b>📲 Ter na tela inicial</b>Android (Chrome): menu ⋮ › <b>Adicionar à tela inicial</b>. iPhone (Safari): <b>Compartilhar</b> › <b>Adicionar à Tela de Início</b>.</div>' +
+    (cel ? '<div class="extra"><b>📍 GPS do celular</b>Abra pelo link (https) e toque em <b>Permitir</b> quando o celular pedir a localização. Ao ar livre a precisão é melhor; dentro dos prédios, ande tocando no mapa.</div>' +
+           '<div class="extra"><b>📲 Ter na tela inicial</b>Android (Chrome): menu ⋮ › <b>Adicionar à tela inicial</b>. iPhone (Safari): <b>Compartilhar</b> › <b>Adicionar à Tela de Início</b>.</div>'
+         : '<div class="extra"><b>⌨️ Atalhos</b><kbd>G</kbd> destinos · <kbd>M</kbd> mapa grande · <kbd>Esc</kbd> fecha a janela ou abre o menu · setas param a caminhada automática.</div>' +
+           '<div class="extra"><b>💻 Instalar no computador</b>Chrome ou Edge: ícone de instalar (⊕) na barra de endereço, ou menu ⋮ › <b>Instalar</b>.</div>') +
     '<div class="extra"><b>🤝 Passar para colegas</b>Botão <b>Compartilhar</b> (na tela inicial ou no menu ☰): QR Code, link, WhatsApp e cartaz para imprimir.</div>';
+}
+function htmlDisp(){ return '<div class="dispo" role="tablist" aria-label="Instruções para"><button type="button" role="tab" data-dev="cel">📱 No celular</button><button type="button" role="tab" data-dev="pc">💻 No computador</button></div>'; }
+function ligarAjuda(raiz){ // troca celular/computador sem recarregar
+  var g = raiz.querySelector('.grade.passos'), bs = raiz.querySelectorAll('.dispo button');
+  function marca(){ for (var n = 0; n < bs.length; n++){ var on = bs[n].dataset.dev === DISP; bs[n].classList.toggle('on', on); bs[n].setAttribute('aria-selected', on); } }
+  for (var n = 0; n < bs.length; n++) bs[n].onclick = function(){ DISP = this.dataset.dev; g.innerHTML = htmlComoUsar(); marca(); var t = document.querySelector('#telaTitulo .grade.passos'); if (t && t !== g) t.innerHTML = htmlComoUsar(); };
+  g.innerHTML = htmlComoUsar(); marca();
 }
 function naTelaInicial(){ return !$('telaTitulo').classList.contains('esc'); }
 function fecharModal(){ var t = naTelaInicial(); fechar(); if (t) PAUSA = true; }
@@ -2110,7 +2142,8 @@ M.addEventListener('pointerdown', function(e){ fundoToque = e.target === M; });
 M.addEventListener('click', function(e){ if (e.target === M && fundoToque) sairModal(); fundoToque = false; });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !M.hidden && MB.querySelector('.mX')){ e.preventDefault(); e.stopPropagation(); sairModal(); } }, true);
 function abrirAjuda(){
-  abrir('<div class="tag">Ajuda</div><h3>Como usar o mapa</h3><div class="grade passos">' + htmlComoUsar() + '</div><div class="linha"><button class="pequeno" id="aOk" data-fecha>Entendi</button><button class="pequeno sec" id="aComp">📲 Compartilhar</button></div>');
+  abrir('<div class="tag">Ajuda</div><h3>Como usar o mapa</h3>' + htmlDisp() + '<div class="grade passos"></div><div class="linha"><button class="pequeno" id="aOk" data-fecha>Entendi</button><button class="pequeno sec" id="aTour">▶ Tour guiado</button><button class="pequeno sec" id="aComp">📲 Compartilhar</button></div>');
+  ligarAjuda(MB); $('aTour').onclick = function(){ fecharModal(); tourIniciar(); };
   $('aOk').onclick = fecharModal; $('aComp').onclick = abrirCompartilhar;
 }
 
@@ -2125,11 +2158,12 @@ function abrirAjuda(){
   pains[0].querySelector('label').style.display = 'none';
   $('btJogar').textContent = 'ABRIR O MAPA';
   var lt = document.createElement('div'); lt.className = 'linhaTit';
-  lt.innerHTML = '<button class="pequeno sec" id="btComp" type="button">📲 Compartilhar com colegas</button>';
+  lt.innerHTML = '<button class="pequeno sec" id="btTour" type="button">▶ Tour guiado</button><button class="pequeno sec" id="btComp" type="button">📲 Compartilhar com colegas</button>';
   $('btJogar').insertAdjacentElement('afterend', lt);
   $('btComp').onclick = function(){ abrirCompartilhar(); };
+  $('btTour').onclick = function(){ tourIniciar(); };
   pains[1].querySelector('h2').textContent = 'Como usar o mapa';
-  var g = pains[1].querySelector('.grade'); g.classList.add('passos'); g.innerHTML = htmlComoUsar();
+  var g = pains[1].querySelector('.grade'); g.classList.add('passos'); g.insertAdjacentHTML('beforebegin', htmlDisp()); ligarAjuda(pains[1]);
   if (APP.aviso){ var av = document.createElement('div'); av.className = 'avisoMarca'; av.textContent = APP.aviso; document.querySelector('#telaTitulo .credito').insertAdjacentElement('afterend', av); }
   var leg = document.querySelector('#mapaTopo p');
   leg.innerHTML = '<span style="color:#ff6b66">● destino</span> <span style="color:#6aa4ff">━ rota</span> <span style="color:#38d26b">▲ você</span> <span style="color:#7fa8ff">■ ônibus</span> <span>toque no mapa para ir até lá</span>';
@@ -2724,6 +2758,7 @@ gpsDesenhar = function(c, vb){
     if (A.trecho === 'carro' && w){ c.setLineDash([Math.max(0.5, 3 * k), Math.max(0.9, 6 * k)]); c.strokeStyle = 'rgba(140,185,255,.95)'; c.lineWidth = Math.max(0.4, 3.2 * k); c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(w.x, w.y); c.stroke(); c.setLineDash([]); }
     var m = NAV.prox; if (m && m.tipo === 'curva' && NAVC.modo === 'segue' && m.s > 0 && m.s < (pe ? 45 : 140)) setaManobra(c, r.pts, m.s, k, pe);
   }
+  autoDesenhar(c, k);
   locHalo(c, k);
   marcadorVoce(c, k, pe);
   if (A && A.tipo === 'way' && A.trecho === 'carro') placaP(c, A.x, A.y, k);
@@ -2969,6 +3004,203 @@ $('btLocal').onclick = function(){
   else locModal();
 };
 locCarregar(); locBotao();
+/* =====================================================================
+   ANDAR: toque/clique no mapa = o boneco vai sozinho pelo caminho seguro
+   (A* na grade do GPS com o custo "a pé": faixa verde e travessia zebrada)
+   + movimento manual com aceleração, giro suave e deslize nas paredes
+   ===================================================================== */
+var AUTO = null, MOV = { vx:0, vy:0 };
+function telaParaMundo(sx, sy){
+  var dx = (sx - VW * CAM.ax) / CAM.s, dy = (sy - VH * CAM.ay) / CAM.s, co = Math.cos(CAM.rot), si = Math.sin(CAM.rot);
+  return { x:CAM.x + dx * co - dy * si, y:CAM.y + dx * si + dy * co };
+}
+function custoPe(evitar){ // custo de cada célula para quem anda (0 = não passa); evitar = veículos parados no caminho
+  gpsTerreno(); var t = GPS.terr, tab = GPS_CUSTO.pe, bl = gpsBloqueios(), N = t.length, c = new Float32Array(N), W = GPS.GW, g = GPS.GS;
+  for (var k = 0; k < N; k++) c[k] = (t[k] === 0 || bl[k]) ? 0 : tab[t[k]];
+  (evitar || []).forEach(function(v){ var R = v.r + 0.9, i0 = Math.max(0, Math.floor((v.x - R) / g)), i1 = Math.min(W - 1, Math.floor((v.x + R) / g)), j0 = Math.max(0, Math.floor((v.y - R) / g)), j1 = Math.min(GPS.GH - 1, Math.floor((v.y + R) / g));
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) if (Math.hypot(i * g + g / 2 - v.x, j * g + g / 2 - v.y) < R) c[j * W + i] = 0; });
+  return c;
+}
+function celulaLivre(cu, x, y, raio){
+  var W = GPS.GW, H = GPS.GH, c = gpsCelula(x, y), best = -1, bd = 1e9;
+  for (var r = 0; r <= raio && best < 0; r++) for (var dj = -r; dj <= r; dj++) for (var di = -r; di <= r; di++){
+    if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; var i = c.i + di, j = c.j + dj; if (i < 0 || j < 0 || i >= W || j >= H) continue;
+    var k = j * W + i; if (!cu[k]) continue; var d = di * di + dj * dj; if (d < bd){ bd = d; best = k; } }
+  return best;
+}
+function rotaPe(x0, y0, x1, y1, evitar){
+  var W = GPS.GW, H = GPS.GH, g = GPS.GS, cu = custoPe(evitar);
+  var ks = celulaLivre(cu, x0, y0, 4), kt = celulaLivre(cu, x1, y1, 25); if (ks < 0 || kt < 0) return null;
+  var N = W * H, gs = new Float32Array(N), pai = new Int32Array(N), f = new Uint8Array(N); gs.fill(Infinity); pai.fill(-1);
+  var ti = kt % W, tj = (kt - ti) / W, C = { hk:new Int32Array(1024), hv:new Float32Array(1024), n:0 };
+  function h(k){ var i = k % W, j = (k - i) / W, dx = Math.abs(i - ti), dy = Math.abs(j - tj); return (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) * g; }
+  gs[ks] = 0; gpsPush(C, ks, h(ks)); var it = 0;
+  while (C.n > 0 && it++ < 400000){
+    var k = gpsPop(C); if (f[k]) continue; f[k] = 1; if (k === kt) break;
+    var i = k % W, j = (k - i) / W, ck = cu[k];
+    for (var q = 0; q < 8; q++){
+      var a = GPS_VIZ[q], ni = i + a[0], nj = j + a[1]; if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+      var nk = nj * W + ni, cn = cu[nk]; if (!cn || f[nk]) continue;
+      if (a[2] > 1 && (!cu[j * W + ni] || !cu[nj * W + i])) continue;
+      var nd = gs[k] + (ck + cn) * 0.5 * a[2] * g; if (nd < gs[nk]){ gs[nk] = nd; pai[nk] = k; gpsPush(C, nk, nd + h(nk)); }
+    }
+  }
+  if (!f[kt]){ // destino fechado (dentro de área sem acesso): vai até o ponto alcançável mais próximo dele
+    var mel = -1, md = Infinity; for (var q2 = 0; q2 < N; q2++) if (f[q2]){ var hq = h(q2); if (hq < md){ md = hq; mel = q2; } }
+    if (mel < 0 || md > 30) return null; kt = mel; }
+  var cel = []; for (var p = kt; p >= 0; p = pai[p]) cel.push(p); cel.reverse();
+  // puxa o fio: liga pontos em linha reta só quando o trecho não passa por terreno pior (não corta rua fora da faixa)
+  function pt(k){ var i = k % W; return [i * g + g / 2, (k - i) / W * g + g / 2]; }
+  function visivel(a, b, lim){ var A = pt(a), B = pt(b), L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.ceil(L / (g * 0.4));
+    for (var s = 1; s < n; s++){ var x = A[0] + (B[0] - A[0]) * s / n, y = A[1] + (B[1] - A[1]) * s / n, kk = gpsCelula(x, y); var c = cu[kk.j * W + kk.i]; if (!c || c > lim + 0.01) return false;
+      for (var o = -1; o <= 1; o += 2){ var ox = x + o * 0.45 * (B[1] - A[1]) / L, oy = y - o * 0.45 * (B[0] - A[0]) / L, k2 = gpsCelula(ox, oy); if (!cu[k2.j * W + k2.i]) return false; } }
+    return true; }
+  var pts = [[x0, y0]], ia = 0;
+  while (ia < cel.length - 1){
+    var lim = cu[cel[ia]], jb = ia + 1, mx = Math.max(lim, cu[cel[jb]]);
+    for (var jj = ia + 1; jj < cel.length && jj - ia < 60; jj++){ mx = Math.max(mx, cu[cel[jj]]); if (visivel(cel[ia], cel[jj], Math.max(cu[cel[ia]], mx))) jb = jj; }
+    pts.push(pt(cel[jb])); ia = jb;
+  }
+  var fim = pt(kt); pts[pts.length - 1] = fim;
+  var L = 0; for (var m = 1; m < pts.length; m++) L += Math.hypot(pts[m][0] - pts[m - 1][0], pts[m][1] - pts[m - 1][1]);
+  return { pts:pts, L:L, alvo:{ x:fim[0], y:fim[1] } };
+}
+function irAte(x, y, quieto){
+  if (JOG.veh){ if (!quieto) legenda('🚗 No veículo, use o controle para dirigir. A pé, é só tocar no mapa.', '', 2600); return false; }
+  if (LOC.on && LOC.segue){ legenda('📍 Seu GPS está mostrando onde você está. Para mover o boneco à mão, toque em ◎ e escolha <b>Parar de seguir</b>.', '', 3600); return false; }
+  var r = rotaPe(JOG.x, JOG.y, x, y);
+  if (!r || r.L < 0.8){ if (!quieto) legenda('Não há caminho a pé até esse ponto. Toque numa faixa verde, rua ou pátio.', 'alerta', 2600); return false; }
+  AUTO = { pts:r.pts, i:1, alvo:r.alvo, v:0, vmax:Math.min(9, Math.max(2.6, r.L / 20)), t0:T, ultX:JOG.x, ultY:JOG.y, ultT:T, recalc:0, nome:nomeLugar ? nomeLugar(r.alvo.x, r.alvo.y) : '' };
+  if (!quieto) legenda('🚶 Indo até ' + (AUTO.nome ? '<b>' + esc(AUTO.nome) + '</b>' : 'o ponto marcado') + ' pelo caminho seguro (' + fmtDist(r.L) + '). ' + (TOQUE ? 'Arraste o controle' : 'Use as setas') + ' para parar.', '', 3200);
+  return true;
+}
+function pararAuto(porque){ if (!AUTO) return; var a = AUTO; AUTO = null; if (porque === 'chegou') legenda('✓ Chegou' + (a.nome ? ' em <b>' + esc(a.nome) + '</b>' : '') + '.', 'ok', 1800); }
+function autoPasso(dt){
+  var A = AUTO, P = A.pts;
+  while (A.i < P.length - 1 && Math.hypot(P[A.i][0] - JOG.x, P[A.i][1] - JOG.y) < 0.9) A.i++;
+  var resto = Math.hypot(P[A.i][0] - JOG.x, P[A.i][1] - JOG.y); for (var m = A.i + 1; m < P.length; m++) resto += Math.hypot(P[m][0] - P[m - 1][0], P[m][1] - P[m - 1][1]);
+  if (resto < 0.35){ pararAuto('chegou'); return null; }
+  // ponto de mira a ~2,4 m à frente no caminho (perseguição pura: curvas suaves)
+  var la = Math.min(2.8, 1.2 + 0.25 * Math.hypot(MOV.vx, MOV.vy)), px = JOG.x, py = JOG.y, mx = P[A.i][0], my = P[A.i][1];
+  for (m = A.i; m < P.length; m++){ var l = Math.hypot(P[m][0] - px, P[m][1] - py); if (l >= la){ mx = px + (P[m][0] - px) * la / l; my = py + (P[m][1] - py) * la / l; break; } la -= l; px = P[m][0]; py = P[m][1]; mx = px; my = py; }
+  var dx = mx - JOG.x, dy = my - JOG.y, dl = Math.hypot(dx, dy) || 1;
+  // preso (pessoa/veículo na frente)? refaz o caminho uma vez, depois desiste
+  if (T - A.ultT > 1.2){
+    if (Math.hypot(JOG.x - A.ultX, JOG.y - A.ultY) < 0.25){
+      if (resto < 4){ pararAuto('chegou'); return null; } // já está ao lado do destino
+      var vb = MOV.bateu && MOV.bateu.r && !MOV.bateu.cerca ? MOV.bateu : null;
+      if (vb && (A.espera || 0) < 2){ A.espera = (A.espera || 0) + 1; legenda('⏸ Veículo no caminho: aguardando passar.', 'alerta', 1400); } // espera o veículo, como na vida real
+      else if (vb){ A.espera = 0; A.contorna = T + 1.6; } // veículo parado esperando o pedestre: contorna com cuidado
+      else if (A.recalc++ < 3){ var r = rotaPe(JOG.x, JOG.y, A.alvo.x, A.alvo.y); if (r){ A.pts = r.pts; A.i = 1; } }
+      else { pararAuto(); legenda('O caminho está bloqueado. Tente outro ponto.', 'alerta', 2400); return null; }
+    } else { A.espera = 0; if (Math.hypot(JOG.x - A.ultX, JOG.y - A.ultY) > 2) A.recalc = 0; }
+    A.ultX = JOG.x; A.ultY = JOG.y; A.ultT = T; }
+  return { dx:dx / dl, dy:dy / dl, v:Math.min(A.vmax, Math.sqrt(2 * 4 * resto) + 0.25) };
+}
+function bateFixo(x, y, r){ // só paredes, prédios e cerca (sem veículos)
+  for (var i = 0; i < SOL.length; i++){ var s = SOL[i]; if (!s.aberto && circRet(x, y, r, s)) return s; }
+  for (i = 0; i < SITE.length; i++){ var a = SITE[i], b = SITE[(i + 1) % SITE.length]; if (distSeg(x, y, a[0], a[1], b[0], b[1]) < r + 0.3) return CERCA; }
+  return null;
+}
+moverJogador = function(dt, inp){
+  var m = Math.hypot(inp.x, inp.y);
+  if (m > 0.15 && AUTO) pararAuto();
+  var dx = 0, dy = 0, alvoV = 0; JOG.correndo = false;
+  if (AUTO){ var s = autoPasso(dt); if (s){ dx = s.dx; dy = s.dy; alvoV = s.v; JOG.correndo = s.v > 3.2; } }
+  else if (m > 0.08){ if (m > 1){ inp.x /= m; inp.y /= m; m = 1; } JOG.correndo = inp.correr && m > 0.2; alvoV = (JOG.correndo ? 4.4 : 1.9) * Math.pow(m, 1.4); dx = inp.x / m; dy = inp.y / m; }
+  var k = 1 - Math.exp(-dt * (alvoV > 0.01 ? 8 : 12)); // acelera e freia suave
+  MOV.vx += (dx * alvoV - MOV.vx) * k; MOV.vy += (dy * alvoV - MOV.vy) * k;
+  var sp = Math.hypot(MOV.vx, MOV.vy); if (sp < 0.03){ MOV.vx = MOV.vy = 0; return; }
+  JOG.ang += angDif(JOG.ang, Math.atan2(MOV.vy, MOV.vx)) * Math.min(1, dt * 12); // vira aos poucos
+  var nx = JOG.x + MOV.vx * dt, ny = JOG.y + MOV.vy * dt, R = 0.35;
+  var colide = AUTO && AUTO.contorna > T ? bateFixo : bate;
+  MOV.bateu = colide(nx, ny, R);
+  if (!MOV.bateu){ JOG.x = nx; JOG.y = ny; }
+  else { var okx = !colide(nx, JOG.y, R), oky = !colide(JOG.x, ny, R);
+    if (okx) JOG.x = nx; else MOV.vx *= 0.4; if (oky) JOG.y = ny; else MOV.vy *= 0.4; // desliza na parede
+    if (!okx && !oky){ var ex = -MOV.vy / sp * 0.08, ey = MOV.vx / sp * 0.08; if (!colide(JOG.x + ex, JOG.y + ey, R)){ JOG.x += ex; JOG.y += ey; } else if (!colide(JOG.x - ex, JOG.y - ey, R)){ JOG.x -= ex; JOG.y -= ey; } } }
+  JOG.x = Math.max(1, Math.min(MW - 1, JOG.x)); JOG.y = Math.max(1, Math.min(MH - 1, JOG.y));
+  JOG.passo += sp * dt * 3;
+};
+function autoDesenhar(c, k){
+  if (!AUTO) return; var P = AUTO.pts, a = AUTO.alvo, p = 0.5 + 0.5 * Math.sin(T * 5);
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.setLineDash([Math.max(0.6, 5 * k), Math.max(0.8, 7 * k)]); c.lineDashOffset = -T * 6;
+  c.beginPath(); c.moveTo(JOG.x, JOG.y); for (var m = AUTO.i; m < P.length; m++) c.lineTo(P[m][0], P[m][1]);
+  c.strokeStyle = 'rgba(0,30,80,.55)'; c.lineWidth = Math.max(0.5, 6 * k); c.stroke(); c.strokeStyle = '#7cc8ff'; c.lineWidth = Math.max(0.3, 3.5 * k); c.stroke();
+  c.setLineDash([]); c.strokeStyle = 'rgba(124,200,255,' + (0.9 - p * 0.5) + ')'; c.lineWidth = Math.max(0.2, 2.4 * k);
+  c.beginPath(); c.arc(a.x, a.y, Math.max(0.8, (7 + p * 5) * k), 0, 7); c.stroke(); c.fillStyle = '#7cc8ff'; c.beginPath(); c.arc(a.x, a.y, Math.max(0.35, 3 * k), 0, 7); c.fill();
+  c.restore();
+}
+(function(){ // toque/clique curto no mapa (sem arrastar) = ir até lá
+  var ini = null;
+  cv.addEventListener('pointerdown', function(e){ ini = { x:e.clientX, y:e.clientY, t:performance.now(), id:e.pointerId }; });
+  cv.addEventListener('pointerup', function(e){
+    var a = ini; ini = null; if (!a || a.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - a.x, e.clientY - a.y) > 12 || performance.now() - a.t > 600) return;
+    if (INTRO || PAUSA || !M.hidden || !$('mapaG').hidden || NAVC.modo === 'previa' || (typeof GUIA !== 'undefined' && GUIA)) return;
+    var r = cv.getBoundingClientRect(), w = telaParaMundo(e.clientX - r.left, e.clientY - r.top);
+    if (w.x < 0 || w.y < 0 || w.x > MW || w.y > MH) return;
+    irAte(w.x, w.y);
+  });
+})();
+
+/* ---------- tour guiado: destaca cada parte da tela, no aparelho de quem usa ---------- */
+var GUIA = null, TOUR_PEND = false;
+function tourPassos(){
+  var cel = TOQUE, toque = cel ? 'Toque' : 'Clique';
+  var p = [
+    { el:'#navTopo', t:'Para onde vamos?', x:toque + ' aqui para pesquisar o destino (Ala, portaria, estacionamento…). Depois é só escolher 🚶 a pé ou 🚗 de carro e <b>▶ Iniciar</b>.' },
+    { el:'#btLocal', t:'Onde você está', x:toque + ' em ◎ e permita a localização. O mapa já vem calibrado com o GPS da planta e passa a seguir você.' },
+    { el:'@voce', t:'Este é você', x:cel ? 'Toque em qualquer ponto do mapa e o boneco vai sozinho até lá, pelas faixas verdes e travessias zebradas.' : 'Clique em qualquer ponto do mapa e o boneco vai sozinho até lá, pelas faixas verdes e travessias zebradas.' },
+    cel ? { el:'#stick', t:'Andar à mão', x:'Arraste o controle redondo para onde quer ir: de leve anda devagar, até a borda anda rápido. Útil dentro dos prédios, onde o GPS some.' }
+        : { el:null, t:'Andar pelo teclado', x:'Use as setas ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>; <kbd>Shift</kbd> apressa o passo. Qualquer seta para a caminhada automática.' },
+    { el:'#btBussola', t:'Bússola', x:'Mostra o norte verdadeiro. ' + toque + ' para girar o mapa conforme você anda ou voltar ao norte para cima.' },
+    { el:'#btMapa', t:'Mapa grande', x:cel ? 'Abre a planta inteira: arraste, faça pinça para aproximar e toque num ponto para ir até lá.' : 'Abre a planta inteira (atalho <kbd>M</kbd>): arraste, use a rodinha e clique num ponto para ir até lá.' },
+    { el:'#btMenu', t:'Menu', x:'Ajuda, calibrar o GPS, compartilhar com colegas e mais.' + (cel ? '' : ' Atalho: <kbd>Esc</kbd>.') }
+  ];
+  return p.filter(function(s){ if (!s.el || s.el === '@voce') return true; var e = document.querySelector(s.el); if (!e) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+}
+function tourRet(s){
+  if (!s.el) return null;
+  if (s.el === '@voce'){ var r0 = cv.getBoundingClientRect(), q = mundoParaTela(JOG.x, JOG.y), R = 34; return { left:r0.left + q[0] - R, top:r0.top + q[1] - R, width:2 * R, height:2 * R, redondo:true }; }
+  var r = document.querySelector(s.el).getBoundingClientRect(); return { left:r.left - 6, top:r.top - 6, width:r.width + 12, height:r.height + 12, redondo:s.el === '#stick' || s.el === '#btLocal' };
+}
+function tourIniciar(){
+  if (naTelaInicial()){ TOUR_PEND = true; $('btJogar').click(); return; }
+  if (!M.hidden) fecharModal(); if (!$('mapaG').hidden) alternarMapa();
+  var ps = tourPassos(); if (!ps.length) return;
+  var el = $('tour'); if (!el){ el = document.createElement('div'); el.id = 'tour'; el.innerHTML = '<div class="tFuro"></div><div class="tBalao" role="dialog" aria-live="polite"><div class="tN"></div><h4></h4><p></p><div class="tBts"><button type="button" class="pequeno sec" id="tPular">Pular</button><button type="button" class="pequeno sec" id="tVolta">‹</button><button type="button" class="pequeno" id="tProx">Próximo ›</button></div></div>'; document.body.appendChild(el);
+    $('tPular').onclick = function(){ tourFim(); }; $('tProx').onclick = function(){ tourIr(GUIA.i + 1); }; $('tVolta').onclick = function(){ tourIr(GUIA.i - 1); };
+    el.addEventListener('click', function(e){ if (e.target === el || e.target.classList.contains('tFuro')) tourIr(GUIA.i + 1); });
+    addEventListener('resize', function(){ if (GUIA) tourIr(GUIA.i); });
+    document.addEventListener('keydown', function(e){ if (!GUIA) return; if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); tourFim(); } else if (e.key === 'ArrowRight' || e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); tourIr(GUIA.i + 1); } else if (e.key === 'ArrowLeft'){ e.preventDefault(); e.stopPropagation(); tourIr(GUIA.i - 1); } else e.stopPropagation(); }, true); }
+  pararAuto(); GUIA = { ps:ps, i:0, pausa:PAUSA }; PAUSA = true; el.hidden = false; tourIr(0);
+}
+function tourIr(i){
+  var T0 = GUIA; if (!T0) return; if (i >= T0.ps.length){ tourFim(true); return; } if (i < 0) i = 0; T0.i = i;
+  var s = T0.ps[i], el = $('tour'), furo = el.querySelector('.tFuro'), b = el.querySelector('.tBalao'), r = tourRet(s), W = innerWidth, H = innerHeight;
+  el.querySelector('.tN').textContent = (i + 1) + ' de ' + T0.ps.length; el.querySelector('h4').textContent = s.t; el.querySelector('p').innerHTML = s.x;
+  $('tProx').textContent = i === T0.ps.length - 1 ? 'Começar ✓' : 'Próximo ›'; $('tVolta').hidden = i === 0;
+  if (r){ furo.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:' + (r.redondo ? '50%' : '14px'); }
+  else furo.style.cssText = 'left:' + (W / 2) + 'px;top:' + (H * 0.4) + 'px;width:0;height:0';
+  var bw = Math.min(340, W - 32); b.style.width = bw + 'px';
+  var bh = b.offsetHeight, x, y;
+  if (!r){ x = (W - bw) / 2; y = H * 0.4 - bh / 2; }
+  else { x = Math.max(16, Math.min(W - bw - 16, r.left + r.width / 2 - bw / 2)); y = r.top + r.height + 14; if (y + bh > H - 12) y = r.top - bh - 14; if (y < 12) y = Math.max(12, Math.min(H - bh - 12, r.top + r.height / 2 - bh / 2)); }
+  b.style.left = x + 'px'; b.style.top = y + 'px';
+  try { $('tProx').focus({ preventScroll:true }); } catch (e) {}
+}
+function tourFim(completo){
+  if (!GUIA) return; GUIA = null; $('tour').hidden = true; PAUSA = false; TEC = {};
+  try { localStorage.setItem('gts_tour', '1'); } catch (e) {}
+  if (completo) legenda('Pronto! ' + (TOQUE ? 'Toque' : 'Clique') + ' no mapa para andar, ou pesquise o destino lá em cima.', 'ok', 3200);
+  setTimeout(abrirDestinos, completo ? 900 : 200);
+}
+function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista de destinos
+  var visto = false; try { visto = localStorage.getItem('gts_tour') === '1'; } catch (e) {}
+  if (TOUR_PEND || (!visto && !/semtour/.test(location.hash) && !/debug(?!-tour)/.test(location.hash))){ TOUR_PEND = false; setTimeout(tourIniciar, 1300); } else abrirDestinos(); // espera o letreiro de abertura sumir
+}
+
 /* ---------- compartilhar com colegas: link, QR Code, WhatsApp e cartaz A4 ---------- */
 var INSTALAR = null;
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); INSTALAR = e; });

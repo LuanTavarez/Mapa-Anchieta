@@ -5,6 +5,13 @@ Mapa e GPS da Planta Anchieta: diga onde você está, escolha o destino e siga a
 Idealização e conteúdo: Luan Tavarez · Técnico em Segurança do Trabalho.
 Ferramenta de apoio à Segurança do Trabalho. Não é um canal oficial da Volkswagen.
 
+## Como usar
+
+- **Na primeira vez**, um tour rápido mostra cada botão (dá para repetir pelo menu ☰ › Como usar › ▶ Tour guiado).
+- **Andar:** toque (no celular) ou clique (no computador) em qualquer ponto do mapa e o boneco vai sozinho até lá pelas faixas verdes e travessias zebradas. Se um veículo estiver no caminho, ele espera passar.
+- **Andar à mão:** no celular, arraste o controle redondo (de leve anda devagar, até a borda anda rápido); no computador, setas ou W A S D (Shift apressa).
+- A ajuda (**Como usar o mapa**) tem as abas **📱 No celular** e **💻 No computador** e já abre na certa para o aparelho.
+
 ## Arquivos
 
 | Arquivo | Para que serve |
