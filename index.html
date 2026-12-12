@@ -321,6 +321,14 @@
   @media (prefers-reduced-motion: reduce){ #estrelas.pisca b{ animation:none; } #cine::before, #cine::after{ transition:none; } }
   /* ---- compartilhar / como usar / cartaz para imprimir ---- */
   .grade div > b:not(:first-child), .grade div > i > b{ display:inline; font:700 1em var(--f-texto); letter-spacing:0; text-transform:none; color:#fff; }
+  /* ✕ para fechar janelas e barra de rolagem discreta nos chips */
+  .mXw{ position:sticky; top:0; height:0; z-index:5; }
+  .mX{ position:absolute; right:-8px; top:-8px; width:40px; height:40px; padding:0; border-radius:50%; border:0; background:rgba(255,255,255,.14); color:#fff; font:700 20px/40px var(--f-hud); text-align:center; cursor:pointer; }
+  .mX:hover{ background:rgba(255,255,255,.28); }
+  .mX:focus-visible{ outline:3px solid var(--rosa); outline-offset:2px; }
+  .mbox.temX > .tag, .mbox.temX > h3{ padding-right:44px; }
+  .chips{ scrollbar-color:rgba(255,255,255,.28) transparent; }
+  .chips::-webkit-scrollbar{ height:6px; } .chips::-webkit-scrollbar-track{ background:transparent; } .chips::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.28); border-radius:9px; }
   .passos{ counter-reset:passo; }
   .passos > div{ position:relative; padding-left:44px; }
   .passos > div::before{ counter-increment:passo; content:counter(passo); position:absolute; left:10px; top:10px; width:24px; height:24px; border-radius:50%; background:#fff; color:var(--vw); font:800 14px/24px var(--f-hud); text-align:center; }
@@ -2084,8 +2092,25 @@ function htmlComoUsar(){
 }
 function naTelaInicial(){ return !$('telaTitulo').classList.contains('esc'); }
 function fecharModal(){ var t = naTelaInicial(); fechar(); if (t) PAUSA = true; }
+/* ✕ no canto e clique fora fecham qualquer janela que tenha botão de fechar */
+var abrirBase = abrir;
+abrir = function(html){
+  delete MB.dataset.sair; abrirBase(html);
+  if (!MB.querySelector('[data-fecha]')) return;
+  MB.insertAdjacentHTML('afterbegin', '<div class="mXw"><button type="button" class="mX" aria-label="Fechar" title="Fechar">✕</button></div>');
+  MB.classList.add('temX'); MB.querySelector('.mX').onclick = sairModal;
+};
+function sairModal(){
+  if (M.hidden) return;
+  if (MB.dataset.sair){ if (typeof LOC === 'object') LOC.modal = false; fecharModal(); return; }
+  var f = MB.querySelector('[data-fecha]'); if (f) f.click(); else fecharModal();
+}
+var fundoToque = false;
+M.addEventListener('pointerdown', function(e){ fundoToque = e.target === M; });
+M.addEventListener('click', function(e){ if (e.target === M && fundoToque) sairModal(); fundoToque = false; });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !M.hidden && MB.querySelector('.mX')){ e.preventDefault(); e.stopPropagation(); sairModal(); } }, true);
 function abrirAjuda(){
-  abrir('<div class="tag">Ajuda</div><h3>Como usar o mapa</h3><div class="grade passos">' + htmlComoUsar() + '</div><div class="linha"><button class="pequeno" id="aOk">Entendi</button><button class="pequeno sec" id="aComp">📲 Compartilhar</button></div>');
+  abrir('<div class="tag">Ajuda</div><h3>Como usar o mapa</h3><div class="grade passos">' + htmlComoUsar() + '</div><div class="linha"><button class="pequeno" id="aOk" data-fecha>Entendi</button><button class="pequeno sec" id="aComp">📲 Compartilhar</button></div>');
   $('aOk').onclick = fecharModal; $('aComp').onclick = abrirCompartilhar;
 }
 
@@ -2321,9 +2346,10 @@ function abrirDestinos(filtroIni, op){
       '<button type="button" class="deLin" id="dDe"><i>📍</i><span>Você está em <b>' + esc(origemTexto()) + '</b></span><em>Mudar</em></button>') +
     '<div class="buscaCx"><input class="busca" id="dBusca" type="search" placeholder="Pesquisar local: Ala, prédio, rua…" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar local"></div>' +
     '<div class="chips" id="dChips"><button type="button" data-c="tudo" class="ativo">Tudo</button>' + G.map(function(g){ return '<button type="button" data-c="' + g.chave + '">' + esc(g.chip) + '</button>'; }).join('') + '</div>' +
-    '<div class="destinos" id="dLista"></div><div class="linha"><button class="pequeno sec" id="dFecha">' + (ORI && op.depois ? 'Voltar' : 'Fechar') + '</button></div>');
+    '<div class="destinos" id="dLista"></div><div class="linha"><button class="pequeno sec" id="dFecha" data-fecha>' + (ORI && op.depois ? 'Voltar' : 'Fechar') + '</button></div>');
   MB.classList.add('dest'); if (ORI) MB.classList.add('orig');
   $('dFecha').onclick = function(){ fechar(); if (ORI && op.depois) op.depois(); };
+  MB.dataset.sair = '1';
   if (ORI){ $('oGps').onclick = function(){ origemGps(op.depois); }; $('oMapa').onclick = function(){ origemMapa(op.depois); }; }
   else $('dDe').onclick = function(){ fechar(); abrirOrigem(function(){ abrirDestinos(); }); };
   function botao(k, modo, e){
@@ -2365,7 +2391,7 @@ abrirMenu = function(){
   if (NAVC.modo === 'previa'){ cancelarPrevia(); return; }
   if (!M.hidden || $('hud').classList.contains('esc')) return;
   abrir('<div class="tag">Pausa</div><h3>' + esc(APP.nome) + '</h3>' + (GPS.way ? '<p>Rota ativa até <b>' + esc(GPS.way.nome) + '</b>.</p>' : '<p>Nenhum destino escolhido.</p>') +
-    '<div class="linha"><button class="pequeno" id="pCont">Continuar</button><button class="pequeno sec" id="pDest">🔍 Pesquisar local</button><button class="pequeno sec" id="pLoc">📍 Minha localização</button><button class="pequeno sec" id="pMapa">Ver mapa</button>' + (GPS.way ? '<button class="pequeno sec" id="pCanc">Encerrar rota</button>' : '') + '<button class="pequeno sec" id="pVoz">Voz do GPS: ' + (VOZ.on ? 'ligada' : 'desligada') + '</button><button class="pequeno sec" id="pNorte">Mapa: ' + (NAVC.norte ? 'norte para cima' : 'gira com você') + '</button><button class="pequeno sec" id="pPort">Voltar à portaria</button><button class="pequeno sec" id="pAjuda">❓ Como usar</button><button class="pequeno sec" id="pComp">📲 Compartilhar</button></div>');
+    '<div class="linha"><button class="pequeno" id="pCont" data-fecha>Continuar</button><button class="pequeno sec" id="pDest">🔍 Pesquisar local</button><button class="pequeno sec" id="pLoc">📍 Minha localização</button><button class="pequeno sec" id="pMapa">Ver mapa</button>' + (GPS.way ? '<button class="pequeno sec" id="pCanc">Encerrar rota</button>' : '') + '<button class="pequeno sec" id="pVoz">Voz do GPS: ' + (VOZ.on ? 'ligada' : 'desligada') + '</button><button class="pequeno sec" id="pNorte">Mapa: ' + (NAVC.norte ? 'norte para cima' : 'gira com você') + '</button><button class="pequeno sec" id="pPort">Voltar à portaria</button><button class="pequeno sec" id="pAjuda">❓ Como usar</button><button class="pequeno sec" id="pComp">📲 Compartilhar</button></div>');
   $('pCont').onclick = fechar; $('pDest').onclick = function(){ fechar(); abrirDestinos(); }; $('pMapa').onclick = function(){ fechar(); alternarMapa(); };
   var c = $('pCanc'); if (c) c.onclick = function(){ cancelarRota(); fechar(); };
   $('pVoz').onclick = function(){ alternarVoz(); fechar(); };
@@ -2887,7 +2913,7 @@ function locModal(msg){
     '<label class="f" for="lCoord">Ou cole as coordenadas do Google Maps (ou um código de calibração)<input id="lCoord" placeholder="-23.71234, -46.56123" inputmode="decimal" autocomplete="off"></label>' +
     '<div class="linha"><button class="pequeno sec" id="lPtCoord">＋ Usar estas coordenadas</button>' + (LOC.pts.length ? '<button class="pequeno sec" id="lLimpa">Apagar calibração</button>' : '') + '</div>' +
     (cod ? '<h4>Código da calibração</h4><p>Envie este código para incluir a calibração no arquivo do mapa para todo mundo.</p><div class="locCod">' + esc(cod) + '</div>' : '') +
-    '<div class="linha"><button class="pequeno" id="lFecha">Fechar</button></div>');
+    '<div class="linha"><button class="pequeno" id="lFecha" data-fecha>Fechar</button></div>');
   locModalStatus();
   function fecharLoc(){ LOC.modal = false; fechar(); }
   $('lFecha').onclick = fecharLoc;
@@ -2955,7 +2981,7 @@ function abrirCompartilhar(){
   h += '<h4>Para ter como app no celular</h4><ul class="dicas"><li><b>Android (Chrome):</b> menu ⋮ › Adicionar à tela inicial (ou Instalar app).</li><li><b>iPhone (Safari):</b> botão Compartilhar › Adicionar à Tela de Início.</li></ul>' +
     (INSTALAR ? '<div class="linha"><button class="pequeno rosa" id="cInst">📲 Instalar neste celular</button></div>' : '') +
     '<h4>GPS</h4><ul class="dicas"><li>Abra pelo link e toque em <b>Permitir</b> quando o celular pedir a localização.</li><li>Sem sinal (dentro dos prédios)? Em <b>Mudar</b>, escolha <b>Tocar no mapa</b> e marque onde você está.</li></ul>' +
-    '<div class="linha"><button class="pequeno sec" id="cFecha">Fechar</button></div>';
+    '<div class="linha"><button class="pequeno sec" id="cFecha" data-fecha>Fechar</button></div>';
   abrir(h); MB.classList.add('comp');
   $('cFecha').onclick = fecharModal;
   var b = $('cCop'); if (b) b.onclick = function(){ copiarTexto(u, function(ok){ b.textContent = ok ? '✓ Copiado' : 'Segure o link para copiar'; }); };
