@@ -2486,6 +2486,9 @@ abrirMenu = function(){
   if (DONO.ok){ $('pComp').insertAdjacentHTML('afterend', '<button class="pequeno sec" id="pDono">' + (ehDono() ? '👑 Dono' : '👁 Vendo como usuário · 👑 Dono') + '</button>'); $('pDono').onclick = abrirDono; }
 };
 $('btMenu').onclick = function(){ abrirMenu(); };
+/* no mapa não há botões de jogo: sem AÇÃO/CORRER e sem avisos "AÇÃO: entrar no veículo" (o carro entra sozinho ao escolher 🚗) */
+(function(){ var st = document.createElement('style'); st.textContent = '#btAcao,#btCorrer{display:none!important}'; document.head.appendChild(st); })();
+interacoes = function(){ $('prompt').classList.add('esc'); };
 $('btDest').classList.remove('esc'); $('btDest').textContent = '🔍'; $('btDest').title = 'Pesquisar local'; $('btDest').setAttribute('aria-label', 'Pesquisar local'); $('btDest').onclick = function(){ abrirDestinos(); };
 $('navTopo').onclick = function(){ abrirDestinos(); };
 $('navX').onclick = function(){ cancelarRota(); };
@@ -3316,7 +3319,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '139a69586165';
+var VERSAO = '34b16bd3d0b4';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0;
