@@ -436,7 +436,7 @@
     <div class="sol"></div>
     <div class="pain">
       <h2>Seu turno começa agora</h2>
-      <p>A planta inteira para explorar, da portaria aos pátios da Via Anchieta: Estamparia na Ala 2, robôs na Ala 13, Logística na Ala 8, químicos na Ala 10, Montagem Final na Ala 5 e o Pátio E. Cumpra as missões, encontre os riscos escondidos e mantenha o <b style="color:#8fd8ff">nível de risco</b> em zero.</p>
+      <p>A planta inteira para explorar, da portaria aos pátios da Via Anchieta. Cumpra as missões, encontre os riscos escondidos e mantenha o <b style="color:#8fd8ff">nível de risco</b> em zero.</p>
       <label class="f" for="nome">Seu nome no crachá<input id="nome" maxlength="40" placeholder="Ex.: Maria Souza" autocomplete="off"></label>
       <button class="grande" id="btJogar" type="button">COMEÇAR O TURNO</button>
     </div>
@@ -585,22 +585,23 @@ function predio(id, nome, x1, y1, x2, y2, portas, o){
 function maq(tipo, x1, y1, x2, y2, o, solido){ var d = R(x1, y1, x2, y2, { tipo:tipo }); if (o) for (var k in o) d[k] = o[k]; DECOR.push(d); if (solido !== false) SOL.push(d); return d; }
 
 /* ----- prédios onde se entra (missões) ----- */
-var A2  = predio('ala2', 'Ala 2 · Estamparia', 916, 240.5, 972.5, 299, [{ l:'N', a:938, b:944 }, { l:'E', a:249, b:257 }], { epi:true, cor:'#4f5560' });
-var A13 = predio('ala13', 'Ala 13 · Armação', 720, 164, 824, 223.5, [{ l:'S', a:792, b:798 }, { l:'W', a:180, b:188 }, { l:'E', a:184, b:192 }], { epi:true, cor:'#4d5462' });
-var A8  = predio('ala8', 'Ala 8 · Logística', 861.5, 111, 896.5, 146.5, [{ l:'E', a:125, b:133 }], { epi:true, cor:'#4e545e' });
-var A10 = predio('ala10', 'Ala 10 · Químicos', 773, 134, 794, 154, [{ l:'S', a:780, b:787 }], { cor:'#545b6a' });
-var A5  = predio('ala5', 'Ala 5 · Montagem Final', 600, 242, 757.5, 305, [{ l:'N', a:640, b:646 }, { l:'N', a:700, b:706 }, { l:'W', a:255, b:263 }, { l:'E', a:252, b:260 }, { l:'S', a:650, b:656 }], { epi:true, cor:'#555b66' });
-predio('vestiario', 'Vestiário · EPI', 990, 281, 1015, 298, [{ l:'S', a:999, b:1006 }], { cor:'#61666e' });
-predio('ambulatorio', 'Ambulatório', 921, 180, 947.5, 207.5, [{ l:'S', a:931, b:937 }], { cor:'#66707a' });
-predio('portaria', 'Portaria', 1072.5, 306, 1091, 322, [{ l:'N', a:1078, b:1085 }], { cor:'#5d636b' });
+var A2  = predio('ala2', 'Ala 02', 916, 240.5, 972.5, 299, [{ l:'N', a:938, b:944 }, { l:'E', a:249, b:257 }], { epi:true, cor:'#4f5560' });
+var A13 = predio('ala13', 'Ala 13', 720, 164, 824, 223.5, [{ l:'S', a:792, b:798 }, { l:'W', a:180, b:188 }, { l:'E', a:184, b:192 }], { epi:true, cor:'#4d5462' });
+var A8  = predio('ala8', 'Ala 08', 861.5, 111, 896.5, 146.5, [{ l:'E', a:125, b:133 }], { epi:true, cor:'#4e545e' });
+var A10 = predio('ala10', 'Ala 10', 773, 134, 794, 154, [{ l:'S', a:780, b:787 }], { cor:'#545b6a' });
+var A5  = predio('ala5', 'Ala 05', 600, 242, 757.5, 305, [{ l:'N', a:640, b:646 }, { l:'N', a:700, b:706 }, { l:'W', a:255, b:263 }, { l:'E', a:252, b:260 }, { l:'S', a:650, b:656 }], { epi:true, cor:'#555b66' });
+predio('pr921', '', 921, 180, 947.5, 207.5, null, { teto:true, cor:'#4a4f5a' }); SETORES.pop(); /* prédio da planta sem nome confirmado */
+predio('ala0', 'Ala 0', 1072.5, 306, 1091, 322, [{ l:'N', a:1078, b:1085 }], { cor:'#5d636b' });
+/* Portaria 1: na saída da Rua 2 para a Avenida 1, abaixo do antigo vestiário (planta 2026 + OpenStreetMap) */
+predio('portaria', 'Portaria', 985, 316, 996, 326, [{ l:'N', a:988, b:993 }], { cor:'#5d636b' });
 /* ----- demais Alas (telhados) ----- */
-[['ala1', 'Ala 1', 771, 302.5, 974, 322.5], ['ala3', 'Ala 3', 847.5, 240.5, 909, 297.5], ['ala4', 'Ala 4', 771, 241, 835, 300],
+[['ala1', 'Ala 01', 771, 302.5, 974, 322.5], ['ala3', 'Ala 03', 847.5, 240.5, 909, 297.5], ['ala4', 'Ala 04', 771, 241, 835, 300],
  ['ala14', 'Ala 14', 599, 164, 705, 225], ['ala11', 'Ala 11', 599, 140, 682.5, 155], ['ala20', 'Ala 20', 598.5, 87.5, 625.5, 125],
- ['ala22', 'Ala 22', 804, 127.5, 827.5, 150], ['ala8b', 'Ala 8B', 861.5, 151.5, 866, 196.5], ['ala8a', 'Ala 8A', 867, 151.5, 896.5, 196.5], ['depovert', 'Depovert', 721, 164.6, 738, 169.6], ['oficina2', 'Oficina · anexo', 848, 132, 859, 146], ['oficina', 'Oficina de Veículos', 850, 150, 858.5, 195],
- ['ala7', 'Ala 7', 847.5, 202.5, 896.5, 225], ['ala5a', 'Ala 5A', 654, 310, 672.5, 326.5], ['subestacao', 'Subestação', 675, 310, 727.5, 326],
+ ['ala22', 'Ala 22', 804, 127.5, 827.5, 150], ['ala8b', 'Ala 08B', 861.5, 151.5, 866, 196.5], ['ala8a', 'Ala 08A', 867, 151.5, 896.5, 196.5], ['depovert', 'Depovert', 721, 164.6, 738, 169.6], ['ala9', 'Ala 09', 848, 132, 859, 146], ['posto', 'Posto de gasolina / Oficina', 850, 150, 858.5, 195],
+ ['ala7', 'Ala 07', 847.5, 202.5, 896.5, 225], ['senai', 'SENAI · Ala 05A', 654, 310, 672.5, 326.5], ['subestacao', 'Subestação', 675, 310, 727.5, 326],
  ['faurecia', 'Faurecia', 477.5, 242.5, 530, 275], ['garagem', 'Estacionamento', 560, 245, 585, 280],
  ['ala19c', 'Ala 19C', 574, 96, 584, 128.5], ['ala19b', 'Ala 19B', 575, 137.5, 585, 160], ['ala19a', 'Ala 19A', 570, 162.5, 585, 185], ['prova', "Prova d'Água", 569, 192.5, 581, 219],
- ['ala17s', 'Ala 17S', 440, 80, 455, 95], ['ala17a', 'Ala 17A', 440, 101.5, 456.5, 122.5], ['ala17', 'Ala 17 · Oficinas', 461.5, 100, 478.5, 141], ['tc2', 'Test Center 2', 478.5, 100, 485, 141],
+ ['ala17s', 'Ala 17S', 440, 80, 455, 95], ['ala17a', 'Ala 17A', 440, 101.5, 456.5, 122.5], ['ala17', 'Ala 17', 461.5, 100, 478.5, 141], ['tc2', 'Test Center 2', 478.5, 100, 485, 141],
  ['crash', 'Crash Test', 486.5, 86, 494, 141], ['dina', 'Dinamômetro', 499, 86, 506.5, 141], ['caixa', "Caixa d'Água", 487.5, 150, 507.5, 172.5], ['ala38', 'Ala 38', 315, 170, 342.5, 197.5]
 ].forEach(function(a){ predio(a[0], a[1], a[2], a[3], a[4], a[5], null, { teto:true, cor:'#4a4f5a' }); });
 
@@ -646,10 +647,10 @@ var CORES_CARRO = ['#e8eef2', '#1f2a44', '#b3262e', '#7d8790', '#1d5c8c', '#f2c1
 /* faixa demarcada da vaga da missão 6 */
 maq('vaga', VAGA.x - 2.6, VAGA.y - 2.6, VAGA.x + 2.6, VAGA.y + 2.6, null, false);
 
-/* ----- Ala 2 · Estamparia: prensas e bobinas ----- */
+/* ----- Ala 02: prensas e bobinas ----- */
 [921, 933, 945, 957].forEach(function(x, i){ maq('prensa', x, 247, x + 9, 263, { n:i + 1 }); });
 maq('bobinas', 921, 278, 939, 286); maq('cacamba', 950, 278, 966, 286);
-/* ----- Ala 13 · Armação: células de robôs e transportador ----- */
+/* ----- Ala 13: células de robôs e transportador ----- */
 var CELULAS = [];
 function celula(n, x1, x2){
   var y1 = 170, y2 = 200, gx = (x1 + x2) / 2, c = { n:n, x:x1, y:y1, w:x2 - x1, h:y2 - y1, gate:R(gx - 1.6, y2 - 0.35, gx + 1.6, y2 + 0.35), bloq:false, burlada:false, painel:{ x:gx - 4, y:y2 + 3 } };
@@ -660,25 +661,23 @@ function celula(n, x1, x2){
 celula(1, 726, 752); celula(2, 756, 780); celula(3, 784, 806);
 maq('esteira', 721, 208, 760, 212, { carros:true, vel:1.1 }); maq('esteira', 768, 208, 823, 212, { carros:true, vel:1.1 });
 maq('passarela', 760, 207, 768, 213, null, false);
-/* ----- Ala 8 · Logística: porta-paletes ----- */
+/* ----- Ala 08: porta-paletes ----- */
 [114, 121.5, 132, 139.5].forEach(function(y){ maq('rack', 867, y, 889, y + 2.5); });
 maq('fkparada', 886, 143.2, 889.6, 145.6);
 maq('vaga', 825.5, 208.5, 830.5, 215.5, null, false);   // vaga de empilhadeiras ao lado da Ala 13
-/* ----- Ala 10 · Químicos: prateleiras e tambores ----- */
+/* ----- Ala 10: prateleiras e tambores ----- */
 maq('rack', 775, 135.6, 792, 137.4); maq('tambores', 775, 148, 779, 152);
-/* ----- Ala 5 · Montagem Final: linha e postos ----- */
+/* ----- Ala 05: linha e postos ----- */
 maq('linha', 606, 270, 752, 278, { carros:true, vel:0.55 });
 for (var bx = 613; bx < 748; bx += 14){ maq('bancada', bx, 264.2, bx + 4, 266.8); maq('bancada', bx, 281, bx + 4, 283.6); }
-/* ----- vestiário, ambulatório, portaria ----- */
-maq('armario', 992, 282.5, 1013, 284.5); maq('banco', 995, 289, 1010, 290.4);
-maq('maca', 924, 183, 929, 185.4); maq('maca', 932, 183, 937, 185.4); maq('maca', 940, 183, 945, 185.4);
-maq('banco', 1075, 315, 1081, 316.6);
+/* ----- Ala 0 e portaria ----- */
+maq('banco', 1075, 315, 1081, 316.6); maq('banco', 988, 322.5, 993, 324);
 /* ----- pontos de ônibus interno (viagem rápida) ----- */
 /* ----- alfinetes do quadro: sem significado (confirmado), não aparecem no mapa ----- */
 var PINOS = [];
 var PONTOS = [
-  { nome:'Portaria', x:1060, y:298.4 }, { nome:'Ala 2 · Ambulatório', x:952, y:225.6 }, { nome:'Ala 13', x:770, y:225.6 },
-  { nome:'Ala 5 · Rua 30', x:620, y:225.6 }, { nome:'Ala 8', x:899.5, y:102 }, { nome:'Ala 17 · Pátio X', x:517, y:170 }, { nome:'Pátio E · Ala 38', x:346, y:163 }
+  { nome:'Portaria', x:995, y:298.4 }, { nome:'Ala 0', x:1060, y:298.4 }, { nome:'Ala 02', x:952, y:225.6 }, { nome:'Ala 13', x:770, y:225.6 },
+  { nome:'Ala 05 · Rua 30', x:620, y:225.6 }, { nome:'Ala 08', x:899.5, y:102 }, { nome:'Ala 17 · Pátio X', x:517, y:170 }, { nome:'Pátio E · Ala 38', x:346, y:163 }
 ];
 /* ----- árvores ao longo da cerca e palmeiras na portaria ----- */
 var ARVORES = [], PALMAS = [[1069, 297], [1094, 297]];
@@ -741,7 +740,7 @@ var FIXOS = [ { x:925, y:266, cor:'#21d4c6' }, { x:950, y:267, cor:'#ff3d8b' }, 
 
 /* ---------- jogador ---------- */
 var JOG = { x:1081, y:314, ang:-Math.PI / 2, veh:null, passo:0, correndo:false };
-var SPAWN = { portaria:[1081, 314], ambulatorio:[934, 200] };
+var SPAWN = { portaria:[990.5, 320], ala0:[1081, 314] };
 var RISCO = { v:0, ult:-99, msg:{}, piscaAte:0 };
 var MODO_MAPA = false, T = 0, INTRO = true, PAUSA = true, LINHA_PARADA = 0, BUZ = -99, ultCruz = null;
 
@@ -2234,11 +2233,15 @@ function montarDestinos(){
   PINOS.forEach(function(p){ porAla(item(p.nome, p.x, p.y, 'pino do quadro', p.cor), pinos); });
   ROADS.forEach(function(r){ if (!r.nome || vistos[r.nome]) return; vistos[r.nome] = 1; ruas.push(item(r.nome, r.x + r.w / 2, r.y + r.h / 2, 'rua')); });
   VIAS.forEach(function(v){ if (!v.nome || vistos[v.nome]) return; vistos[v.nome] = 1; var q = polyPonto(v.pts, polyComp(v.pts) / 2); ruas.push(item(v.nome, q.x, q.y, 'rua')); });
-  var ordem = { 'prédio':0, 'estacionamento':1, 'pátio':1, 'ônibus interno':2, 'pino do quadro':3 }, G = [];
+  function rot(k){ return 'Ala ' + (k > 0 && k < 10 ? '0' + k : k); }
+  /* ambulatório: fica dentro da Ala 13 (informado pelo responsável) */
+  var A13 = PREDIOS.filter(function(p){ return p.id === 'ala13'; })[0];
+  if (A13) porAla(item('Ambulatório · Ala 13', A13.x + A13.w / 2, A13.y + A13.h / 2, 'ambulatório'), outros);
+  var ordem = { 'prédio':0, 'ambulatório':0.5, 'estacionamento':1, 'pátio':1, 'ônibus interno':2, 'pino do quadro':3 }, G = [];
   Object.keys(alas).map(Number).sort(function(a, b){ return a - b; }).forEach(function(k){
-    var it = alas[k].sort(function(a, b){ return (ordem[a.tipo] - ordem[b.tipo]) || a.nome.localeCompare(b.nome); }), pri = it.filter(function(d){ return d.nome.indexOf('Ala ' + k + ' · ') === 0; })[0];
+    var it = alas[k].sort(function(a, b){ return (ordem[a.tipo] - ordem[b.tipo]) || a.nome.localeCompare(b.nome); }), pri = it.filter(function(d){ return d.nome.indexOf(rot(k) + ' · ') === 0; })[0];
     it.forEach(function(d){ if (d.tipo === 'prédio' && /^Ala \d+[A-Z]/.test(d.nome)) d.tipo = 'prédio anexo'; });
-    G.push({ chave:'ala' + k, chip:'Ala ' + k, titulo:'Ala ' + k, sub:pri ? pri.nome.split(' · ').slice(1).join(' · ') : '', itens:it });
+    G.push({ chave:'ala' + k, chip:rot(k), titulo:rot(k), sub:pri ? pri.nome.split(' · ').slice(1).join(' · ') : '', itens:it });
   });
   outros.sort(function(a, b){ return a.nome.localeCompare(b.nome); });
   ruas.sort(function(a, b){ return (num(a.nome) - num(b.nome)) || a.nome.localeCompare(b.nome); });
@@ -2249,7 +2252,7 @@ function montarDestinos(){
   G.push({ chave:'ruas', chip:'Ruas', titulo:'Ruas e avenidas', sub:'', itens:ruas });
   // pontos de chegada já encaixados (a pé e de carro)
   var bl = gpsBloqueios();
-  G.forEach(function(g){ g.itens.forEach(function(d){ var pe = gpsEncaixar(d.x, d.y, ACEITA_PE, 80, bl); d.pe = pe; d.carro = pe ? gpsPontoCarro(pe.x, pe.y, bl) : null; d.busca = semAcento(d.nome + ' ' + (/^ala/.test(g.chave) ? g.titulo + ' ' + g.sub + ' ' : '') + d.tipo); }); });
+  G.forEach(function(g){ g.itens.forEach(function(d){ var pe = gpsEncaixar(d.x, d.y, ACEITA_PE, 80, bl); d.pe = pe; d.carro = pe ? gpsPontoCarro(pe.x, pe.y, bl) : null; d.busca = semAcento(d.nome + ' ' + (/^ala/.test(g.chave) ? g.titulo + ' ' + g.sub + ' ' : '') + d.tipo); d.busca += ' ' + d.busca.replace(/\b0+(\d)/g, '$1'); }); });
   return (DESTINOS = G);
 }
 
@@ -2443,7 +2446,7 @@ function abrirDestinos(filtroIni, op){
     return '<button type="button" class="ir ' + modo + '" data-k="' + k + '" data-m="' + modo + '" aria-label="' + rot + ': ' + fmtDist(e.L) + ', ' + fmtTempo(e.s) + '"><i>' + ic + '</i><em>' + fmtTempo(e.s) + '</em><small>' + fmtDist(e.L) + '</small></button>';
   }
   function desenhar(){
-    var fn = semAcento($('dBusca').value).replace(/[·,.;:()]/g, ' ').trim(), partes = (fn ? fn.split(/\s+/) : []).map(function(p){ return /^\d/.test(p) ? new RegExp('(^|\\D)' + p.replace(/[^\w]/g, '') + '(\\D|$)') : p; }), h = '';
+    var fn = semAcento($('dBusca').value).replace(/[·,.;:()]/g, ' ').trim(), partes = (fn ? fn.split(/\s+/) : []).map(function(p){ return /^\d/.test(p) ? new RegExp('(^|\\D)' + p.replace(/[^\w]/g, '').replace(/^0+(?=\d)/, '') + '(\\D|$)') : p; }), h = '';
     lista = [];
     var grupos = (!fn && chip === 'tudo' && RECENTES.length) ? [{ chave:'recentes', titulo:'🕘 Recentes', sub:'', itens:itensRecentes() }].concat(G) : G;
     grupos.forEach(function(g){
@@ -2588,7 +2591,7 @@ function textoManobra(m){
   if (m.alvo){ if (m.alvo.k === 'rua' || m.alvo.k === 'patio') onde = ' ' + art(m.alvo.n, 'na', 'no') + ' ' + m.alvo.n; else if (m.alvo.k === 'calcada') onde = ' pela faixa verde'; else if (m.alvo.k === 'predio') onde = ' para ' + art(m.alvo.n, 'a', 'o') + ' ' + m.alvo.n; }
   return { t:base + onde, f:base + onde + '.', rot:a > 2.5 ? Math.PI : (a > 1.1 ? Math.sign(m.ang) * Math.PI / 2 : Math.sign(m.ang) * Math.PI / 4), icone:a > 2.5 ? 'retorno' : 'seta' };
 }
-function art(n, fem, masc){ return /^(Rua|Avenida|Ala|Portaria|Subesta|Oficina|Caixa|Prova|Faixa|Faurecia|Garagem)/i.test(n) ? fem : masc; }
+function art(n, fem, masc){ return /^(Rua|Avenida|Ala|Portaria|Subesta|Oficina|Caixa|Prova|Faixa|Faurecia|Garagem)/i.test(n) ? fem : masc; } /* Posto, SENAI, Ambulatório: masculino */
 function fmtReal(d){ return d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(5, Math.round(d / 5) * 5) + ' m'; } // metros reais
 function fmtDist(d){ return fmtReal(d * ESCALA); } // distância medida no mapa → metros reais
 var ICONES = {
@@ -2827,21 +2830,21 @@ function ondeFica(x, y){ // nome do lugar; fora de prédios e ruas, o prédio ma
   return m ? 'Perto de ' + m.nome : 'Planta Anchieta';
 }
 var CAL_PLANTA = [ // centro das Alas: posição real (OpenStreetMap, via Overture Maps) × posição no desenho
-  { la:-23.731285, lo:-46.549470, x:944.2, y:269.8, nome:'Ala 2' },
+  { la:-23.731285, lo:-46.549470, x:944.2, y:269.8, nome:'Ala 02' },
   { la:-23.736198, lo:-46.548306, x:772.0, y:193.8, nome:'Ala 13' },
-  { la:-23.734889, lo:-46.551713, x:879.0, y:128.8, nome:'Ala 8' },
+  { la:-23.734889, lo:-46.551713, x:879.0, y:128.8, nome:'Ala 08' },
   { la:-23.736733, lo:-46.549803, x:783.5, y:144.0, nome:'Ala 10' },
-  { la:-23.737094, lo:-46.544952, x:678.8, y:273.5, nome:'Ala 5' },
-  { la:-23.732279, lo:-46.547279, x:872.5, y:312.5, nome:'Ala 1' },
-  { la:-23.732773, lo:-46.548331, x:878.2, y:269.0, nome:'Ala 3' },
-  { la:-23.734423, lo:-46.547060, x:803.0, y:270.5, nome:'Ala 4' },
+  { la:-23.737094, lo:-46.544952, x:678.8, y:273.5, nome:'Ala 05' },
+  { la:-23.732279, lo:-46.547279, x:872.5, y:312.5, nome:'Ala 01' },
+  { la:-23.732773, lo:-46.548331, x:878.2, y:269.0, nome:'Ala 03' },
+  { la:-23.734423, lo:-46.547060, x:803.0, y:270.5, nome:'Ala 04' },
   { la:-23.738903, lo:-46.546444, x:652.0, y:194.5, nome:'Ala 14' },
   { la:-23.739853, lo:-46.547336, x:640.8, y:147.5, nome:'Ala 11' },
   { la:-23.741086, lo:-46.547819, x:612.0, y:106.2, nome:'Ala 20' },
   { la:-23.736077, lo:-46.550496, x:815.8, y:138.8, nome:'Ala 22' },
-  { la:-23.734466, lo:-46.550449, x:863.8, y:174.0, nome:'Ala 8B' },
-  { la:-23.734042, lo:-46.550763, x:881.8, y:174.0, nome:'Ala 8A' },
-  { la:-23.733691, lo:-46.549575, x:872.0, y:213.8, nome:'Ala 7' },
+  { la:-23.734466, lo:-46.550449, x:863.8, y:174.0, nome:'Ala 08B' },
+  { la:-23.734042, lo:-46.550763, x:881.8, y:174.0, nome:'Ala 08A' },
+  { la:-23.733691, lo:-46.549575, x:872.0, y:213.8, nome:'Ala 07' },
   { la:-23.744514, lo:-46.544883, x:448.2, y:112.0, nome:'Ala 17A' }
 ];
 var LOC = { aoAchar:null, rumo:null, on:false, id:null, fix:null, hist:[], segue:false, pts:[], cal:null, erro:'', avisoT:{}, q:null, fora:0, ultX:null, ultY:null, modal:false, primeiro:false };
@@ -3319,7 +3322,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '34b16bd3d0b4';
+var VERSAO = '3d6d44cfeac3';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0;
