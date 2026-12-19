@@ -391,6 +391,10 @@
   ol.permPassos li{ margin:0 0 8px; padding-left:4px; } ol.permPassos li::marker{ color:#7cc8ff; font-weight:800; } ol.permPassos b{ color:#fff; }
   .chipDono{ display:block; margin:10px auto 0; padding:6px 14px; border:1px solid rgba(255,214,102,.55); border-radius:999px; background:rgba(255,214,102,.12); color:#ffd666; font:700 13px var(--f-texto); cursor:pointer; }
   .chipDono[hidden]{ display:none; }
+  .fones{ margin:12px 0 4px; padding:10px 12px; border-radius:10px; background:rgba(255,214,102,.08); border:1px solid rgba(255,214,102,.35); font:500 14px/1.35 var(--f-texto); }
+  .fones > b{ display:block; margin-bottom:6px; color:#ffd666; } .fones div{ display:flex; justify-content:space-between; gap:10px; padding:3px 0; border-top:1px solid rgba(255,255,255,.08); } .fones div b{ white-space:nowrap; color:#fff; }
+  .planta section{ margin:12px 0 0; padding-top:10px; border-top:1px solid rgba(255,255,255,.1); } .planta h4{ display:flex; align-items:center; gap:10px; margin:0 0 4px; font:700 18px/1.2 var(--f-titulo, inherit); } .mbox .planta h4 span{ font:800 20px/1.1 var(--f-titulo, inherit); letter-spacing:0; color:#fff; text-transform:none; } .mbox .planta h4 button.pequeno{ flex:none; width:auto; min-width:0; margin:0 0 0 auto; padding:5px 14px; font-size:14px; } .planta h4 small{ font:500 12px var(--f-texto); color:var(--suave); }
+  .planta p{ margin:0 0 4px; font:600 14px/1.35 var(--f-texto); color:#cfe0ff; } .planta ul{ margin:4px 0 0; padding-left:18px; font:500 14px/1.4 var(--f-texto); color:var(--suave); } .planta li b{ color:#fff; }
   .notaDono, .locNota{ margin:10px 0 0; font:500 14px/1.4 var(--f-texto); color:var(--suave); } .notaDono b{ color:#ffd666; }
 </style>
 
@@ -597,12 +601,12 @@ predio('portaria', 'Portaria', 985, 316, 996, 326, [{ l:'N', a:988, b:993 }], { 
 /* ----- demais Alas (telhados) ----- */
 [['ala1', 'Ala 01', 771, 302.5, 974, 322.5], ['ala3', 'Ala 03', 847.5, 240.5, 909, 297.5], ['ala4', 'Ala 04', 771, 241, 835, 300],
  ['ala14', 'Ala 14', 599, 164, 705, 225], ['ala11', 'Ala 11', 599, 140, 682.5, 155], ['ala20', 'Ala 20', 598.5, 87.5, 625.5, 125],
- ['ala22', 'Ala 22', 804, 127.5, 827.5, 150], ['ala8b', 'Ala 08B', 861.5, 151.5, 866, 196.5], ['ala8a', 'Ala 08A', 867, 151.5, 896.5, 196.5], ['depovert', 'Depovert', 721, 164.6, 738, 169.6], ['ala9', 'Ala 09', 848, 132, 859, 146], ['posto', 'Posto de gasolina / Oficina', 850, 150, 858.5, 195],
- ['ala7', 'Ala 07', 847.5, 202.5, 896.5, 225], ['senai', 'SENAI · Ala 05A', 654, 310, 672.5, 326.5], ['subestacao', 'Subestação', 675, 310, 727.5, 326],
+ ['ala22', 'Ala 22', 804, 127.5, 827.5, 150], ['ala8b', 'Ala 08B', 861.5, 151.5, 866, 196.5], ['ala8a', 'Ala 08A', 867, 151.5, 896.5, 196.5], ['depovert', 'Depovert', 721, 164.6, 738, 169.6], ['ala9', 'Ala 09', 848, 132, 859, 146], ['posto', 'Posto de combustível / Oficina de Transporte', 850, 150, 858.5, 195],
+ ['ala7', 'Ala 07', 847.5, 202.5, 896.5, 225], ['senai', 'SENAI · Ala 05A', 654, 310, 672.5, 326.5], ['subestacao', 'Subestação 88 kV', 675, 310, 727.5, 326],
  ['faurecia', 'Faurecia', 477.5, 242.5, 530, 275], ['garagem', 'Estacionamento', 560, 245, 585, 280],
  ['ala19c', 'Ala 19C', 574, 96, 584, 128.5], ['ala19b', 'Ala 19B', 575, 137.5, 585, 160], ['ala19a', 'Ala 19A', 570, 162.5, 585, 185], ['prova', "Prova d'Água", 569, 192.5, 581, 219],
  ['ala17s', 'Ala 17S', 440, 80, 455, 95], ['ala17a', 'Ala 17A', 440, 101.5, 456.5, 122.5], ['ala17', 'Ala 17', 461.5, 100, 478.5, 141], ['tc2', 'Test Center 2', 478.5, 100, 485, 141],
- ['crash', 'Crash Test', 486.5, 86, 494, 141], ['dina', 'Dinamômetro', 499, 86, 506.5, 141], ['caixa', "Caixa d'Água", 487.5, 150, 507.5, 172.5], ['ala38', 'Ala 38', 315, 170, 342.5, 197.5]
+ ['crash', 'Crash Test', 486.5, 86, 494, 141], ['dina', 'Dinamômetro', 499, 86, 506.5, 141], ['caixa', "Caixa d'Água", 487.5, 150, 507.5, 172.5], ['ala38', 'Ala 38', 315, 170, 342.5, 197.5], ['ete', 'ETE', 1022, 254, 1042, 280]
 ].forEach(function(a){ predio(a[0], a[1], a[2], a[3], a[4], a[5], null, { teto:true, cor:'#4a4f5a' }); });
 
 /* ----- pátios ----- */
@@ -647,9 +651,8 @@ var CORES_CARRO = ['#e8eef2', '#1f2a44', '#b3262e', '#7d8790', '#1d5c8c', '#f2c1
 /* faixa demarcada da vaga da missão 6 */
 maq('vaga', VAGA.x - 2.6, VAGA.y - 2.6, VAGA.x + 2.6, VAGA.y + 2.6, null, false);
 
-/* ----- Ala 02: prensas e bobinas ----- */
-[921, 933, 945, 957].forEach(function(x, i){ maq('prensa', x, 247, x + 9, 263, { n:i + 1 }); });
-maq('bobinas', 921, 278, 939, 286); maq('cacamba', 950, 278, 966, 286);
+/* ----- Ala 02: galpão de logística e almoxarifado (porta-paletes) ----- */
+[252, 262, 272, 282].forEach(function(y){ maq('rack', 921, y, 962, y + 2.5); });
 /* ----- Ala 13: células de robôs e transportador ----- */
 var CELULAS = [];
 function celula(n, x1, x2){
@@ -2214,11 +2217,11 @@ function abrirAjuda(){
   pains[0].querySelector('label').style.display = 'none';
   $('btJogar').textContent = 'ABRIR O MAPA';
   var lt = document.createElement('div'); lt.className = 'linhaTit';
-  lt.innerHTML = '<button class="pequeno sec" id="btTour" type="button">▶ Tour guiado</button><button class="pequeno sec" id="btComp" type="button">📲 Compartilhar com colegas</button>';
+  lt.innerHTML = '<button class="pequeno sec" id="btTour" type="button">▶ Tour guiado</button><button class="pequeno sec" id="btComp" type="button">📲 Compartilhar com colegas</button><button class="pequeno sec" id="btPlanta" type="button">🏭 Conhecendo a planta</button>';
   $('btJogar').insertAdjacentElement('afterend', lt);
   lt.insertAdjacentHTML('afterend', '<button type="button" class="chipDono" id="chipDono" hidden>👑 Modo dono</button>'); $('chipDono').onclick = function(){ abrirDono(); };
   $('btComp').onclick = function(){ abrirCompartilhar(); };
-  $('btTour').onclick = function(){ tourIniciar(); };
+  $('btTour').onclick = function(){ tourIniciar(); }; $('btPlanta').onclick = function(){ abrirPlanta(); };
   pains[1].querySelector('h2').textContent = 'Como usar o mapa';
   var g = pains[1].querySelector('.grade'); g.classList.add('passos'); g.insertAdjacentHTML('beforebegin', htmlDisp()); ligarAjuda(pains[1]);
   if (APP.aviso){ var av = document.createElement('div'); av.className = 'avisoMarca'; av.textContent = APP.aviso; document.querySelector('#telaTitulo .credito').insertAdjacentElement('afterend', av); }
@@ -2229,13 +2232,94 @@ function abrirAjuda(){
 /* ---------- lista de destinos: por Ala, a pé ou de carro ---------- */
 function semAcento(t){ return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 var DESTINOS = null;
+/* ---------- Conhecendo a planta: o que tem em cada Ala (texto "Conhecendo a VW", fornecido pelo responsável) ---------- */
+function rotAla(k){ return 'Ala ' + (k > 0 && k < 10 ? '0' + k : k); }
+var FONES = [
+  ['Ambulatório médico (não é emergência)', 'Ramal 2346 / 4688'],
+  ['Site (desligar / ligar energia)', 'Ramal 4219'],
+  ['Prefixo dos telefones', '4347']
+];
+var PLANTA = [
+  { a:0, id:'ala0', r:'' },
+  { a:1, id:'ala1', r:'Estamparia 1 e 2 (popular 12-26)', l:[{ n:'Estamparia 1 e 2' }] },
+  { a:2, id:'ala2', r:'Logística · Almoxarifado Central · Compras · Expedição Curitiba', l:[
+    { n:'Galpão de Logística' }, { n:'Almoxarifado Central', k:'almox' }, { n:'Compras' }, { n:'Expedição Curitiba' },
+    { n:'Compactadora de veículo sucata', p:'em frente' }, { n:'Casa de máquinas', p:'em frente', k:'casa de maquinas' }, { n:'Cavalete de entrada de gás', p:'em frente' }] },
+  { a:3, id:'ala3', r:'Armação Saveiro (27X) · Recebimento · Banco Itaú', l:[
+    { n:'Armação Saveiro / 27X', p:'1º andar' }, { n:'Recebimento', p:'térreo' }, { n:'Banco Itaú', p:'térreo' }, { n:'Partes móveis (porta-malas etc.)', p:'térreo' }] },
+  { a:4, id:'ala4', r:'Armação PNVS · Restaurante · Manutenção', l:[
+    { n:'Armação PNVS (Polo, Nivus, Virtus, Saga)', p:'1º andar' }, { n:'Recebimento', p:'térreo' }, { n:'Parte estrutural (montagem do chassi)', p:'térreo' },
+    { n:'Restaurante', p:'térreo', k:'refeitorio almoco' }, { n:'Manutenção', p:'térreo' }] },
+  { a:5, id:'ala5', r:'Armação PNVS (partes móveis) · Manutenção Site · Museu', l:[
+    { n:'Armação PNVS (partes móveis)' }, { n:'Manutenção Site', p:'térreo', x:'ramal 4219 para desligar/ligar energia', k:'energia eletrica' },
+    { n:'Recebimento', p:'térreo' }, { n:'Museu', p:'térreo' },
+    { n:'Estoque de materiais (cofre)', p:'1º andar' }, { n:'Estoque de peças (para-choque, lanterna)', p:'1º andar' }, { n:'Recebimento', p:'1º andar' },
+    { n:'Antigo corte de chapas', p:'porão' }, { n:'Canteiros das empreiteiras', p:'porão' }, { n:'Assessorias de Segurança do Trabalho', p:'porão', k:'sesmt seguranca' }] },
+  { a:6, id:'patioF', r:'Antiga Fundição · hoje é o Pátio F (estacionamento)', k:'fundicao' },
+  { a:7, id:'ala7', r:'RH corporativo · Auditório · Antigo SENAI', l:[
+    { n:'RH corporativo', p:'térreo', k:'recursos humanos' }, { n:'Auditório', p:'térreo' }, { n:'Antigo SENAI', p:'térreo' }] },
+  { a:8, id:'ala8', r:'Complexo do 8: Ferramentaria · Modelação (08A) · Tryout (08B) · Escritórios (08C) · Oficina de Transporte e Posto', l:[
+    { n:'Ferramentaria' }, { n:'Escritórios · Ala 08C', p:'complexo' }, { n:'Prédio do raio laser', p:'complexo', x:'junto à Ala 08C' },
+    { n:'Porão das prensas', p:'complexo', x:'Tryout · Ala 08B', alvo:'ala8b' }] },
+  { a:9, id:'ala9', r:'Oficina Avançada', l:[{ n:'Oficina' }, { n:'Mezanino (sala de treinamento)', k:'treinamento' }, { n:'Recepção' }] },
+  { a:10, id:'ala10', r:'Canteiro da Pinese · Banco VW · Depósito de inflamáveis · Caixa d\u2019água', l:[
+    { n:'Canteiro da Pinese' }, { n:'Banco VW' }, { n:'Depósito de inflamáveis' }, { n:'Caixa d\u2019água' }, { n:'Teste de corrosão', p:'perto' }] },
+  { a:11, id:'ala11', r:'Logística (térreo e vasilhame)' },
+  { a:12, r:'Depósito de tintas · Misturador de tintas' },
+  { a:13, id:'ala13', r:'Ambulatório · Bombeiro · Pintura · SSMA · Escritórios', l:[
+    { n:'Ambulatório médico', p:'porão', x:'ramal 2346 / 4688 (não é emergência)', pos:[SAUDE[0].x, SAUDE[0].y], fora:true, k:'ambulatorio saude enfermaria medico' },
+    { n:'Bombeiro', p:'porão', fora:true, k:'brigada' }, { n:'Segurança patrimonial', p:'porão', fora:true, k:'vigilancia' },
+    { n:'Tanques de armazenagem', p:'porão' }, { n:'Sala de cera', p:'porão' }, { n:'Sala da caldeira', p:'porão' },
+    { n:'Manutenção', p:'térreo' }, { n:'Banco Itaú', p:'térreo' }, { n:'Linha virtual para Curitiba', p:'térreo' },
+    { n:'Forno de pirólise', p:'térreo' }, { n:'Decor / glúten (cuba de cera líquida que injeta no chassi)', p:'térreo' }, { n:'Expedição Virtus Curitiba', p:'térreo' },
+    { n:'Produção: pintura, vedação', p:'1º andar' },
+    { n:'Escritórios', p:'2º andar' }, { n:'SSMA', p:'2º andar', k:'saude seguranca meio ambiente' }, { n:'Linha de transferência para a Ala 14', p:'2º andar' },
+    { n:'Escritórios', p:'3º andar' }] },
+  { a:14, id:'ala14', r:'Montagem do veículo · Logística', l:[
+    { n:'"Buraco do rato" (linha de transferência de motor para o térreo)', p:'porão' }, { n:'Montagem do veículo (geral)', p:'térreo' },
+    { n:'Montagem do veículo (parte interna)', p:'1º andar' }, { n:'Logística' }] },
+  { a:17, id:'ala17', r:'Prédio da Presidência', l:[
+    { n:'Design' }, { n:'Modelação' }, { n:'Presidência' }, { n:'Led test' }, { n:'Bunker' }, { n:'Depósito de inflamáveis' }, { n:'Oficina pré-lançamento' }] },
+  { a:19, r:'Teste de aerodinâmica do motor · 19A: túnel de vento · 19B: preparação de veículo (teste)' },
+  { a:20, id:'ala20', r:'Empresa SM (sistema modular): monta conjuntos do veículo' },
+  { a:21, r:'Popular "Sonda" · área alugada' },
+  { a:22, id:'ala22', r:'TI (tecnologia da informação)', l:[{ n:'CTT · central de triagem de resíduos', p:'em frente', k:'residuos lixo reciclagem' }] },
+  { a:38, id:'ala38', r:'Área de embarque · pátio de estacionamento' }
+];
+/* complementos dos prédios já desenhados (aparecem na lista e na busca) */
+var SUBT = { ala8a:'Modelação · complexo da Ala 08', ala8b:'Tryout · há um porão das prensas · complexo da Ala 08', posto:'Complexo da Ala 08 · posto de gasolina e gás',
+  ala19a:'Teste túnel de vento (aerodinâmica)', ala19b:'Preparação de veículo (teste)', crash:'Ala 17 · Crash test', dina:'Ala 17 · Dinamômetro',
+  depovert:'Ala 13 · depósito vertical de veículos', subestacao:'Subestação elétrica · perto da Via Anchieta', ete:'Estação de tratamento de efluentes · perto do heliporto', senai:'SENAI' };
+var OUTROS_LOC = [['Heliporto', 'em frente à portaria Anchieta (ainda não marcado no mapa)'], ['ETE', 'estação de tratamento de efluentes, perto do heliporto'],
+  ['Subestação elétrica 88 kV', 'perto da Via Anchieta'], ['Teste de corrosão', 'perto da Ala 10'], ['SENAI', 'Ala 05A']];
+function rotPiso(p, a){ return p === 'em frente' ? 'Em frente à ' + rotAla(a) : p === 'perto' ? 'Perto da ' + rotAla(a) : p === 'complexo' ? 'No complexo da ' + rotAla(a) : p.charAt(0).toUpperCase() + p.slice(1); }
+function abrirPlanta(){
+  var podeIr = !(typeof naTelaInicial === 'function' && naTelaInicial());
+  var h = '<div class="tag">🏭 Planta</div><h3>Conhecendo a planta</h3><p class="locNota">O que tem em cada Ala, por andar.' + (podeIr ? ' Toque em <b>📍 Ir</b> para ver a rota.' : ' Abra o mapa para traçar a rota até cada Ala.') + ' Tudo isto também aparece na 🔍 busca.</p>' +
+    '<div class="fones"><b>📞 Telefones úteis</b>' + FONES.map(function(f){ return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div><div class="planta">';
+  PLANTA.forEach(function(A){
+    if (!A.r) return;
+    var pisos = {}, ordem = [];
+    (A.l || []).forEach(function(L){ var k = L.p || ''; if (!pisos[k]){ pisos[k] = []; ordem.push(k); } pisos[k].push(L.n + (L.x ? ' (' + L.x + ')' : '')); });
+    h += '<section><h4><span>' + esc(rotAla(A.a)) + '</span>' + (A.id ? (podeIr ? '<button type="button" class="pequeno sec irAla" data-a="' + A.a + '">📍 Ir</button>' : '') : '<small>ainda não marcada no mapa</small>') + '</h4><p>' + esc(A.r) + '</p>' +
+      (ordem.length ? '<ul>' + ordem.map(function(k){ return '<li>' + (k ? '<b>' + esc(rotPiso(k, A.a)) + ':</b> ' : '') + esc(pisos[k].join(' · ')) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
+  });
+  h += '<section><h4><span>Não existem</span></h4><p>Alas 15, 16, 18 e de 23 a 37.</p></section>';
+  h += '<section><h4><span>Outros locais</span></h4><ul>' + OUTROS_LOC.map(function(o){ return '<li><b>' + esc(o[0]) + ':</b> ' + esc(o[1]) + '</li>'; }).join('') + '</ul></section></div>';
+  h += '<div class="linha"><button class="pequeno" id="plFecha">Fechar</button></div>';
+  abrir(h);
+  $('plFecha').onclick = fechar;
+  MB.querySelectorAll('.irAla').forEach(function(b){ b.onclick = function(){
+    var a = +b.getAttribute('data-a'), g = montarDestinos().filter(function(g){ return g.chave === 'ala' + a; })[0], d = g && g.itens.filter(function(d){ return d.ord === 0; })[0];
+    if (d) irPara(d, JOG.veh && JOG.veh.tipo !== 'empilhadeira' ? 'carro' : 'pe'); }; });
+}
 function montarDestinos(){
   if (DESTINOS) return DESTINOS;
   var alas = {}, outros = [], patios = [], ruas = [], onibus = [], pinos = [], vistos = {}, predios = [];
   function num(n){ var m = /(\d+)/.exec(n); return m ? +m[1] : 999; }
   function item(nome, x, y, tipo, cor){ return { nome:nome, x:x, y:y, tipo:tipo, cor:cor }; }
   function porAla(d, resto){ var m = /\bAla (\d+)/.exec(d.nome), k = m ? +m[1] : null; if (k != null && alas[k]) alas[k].push(d); else resto.push(d); }
-  PREDIOS.forEach(function(p){ if (!p.nome || vistos[p.nome]) return; vistos[p.nome] = 1; predios.push(item(p.nome, p.x + p.w / 2, p.y + p.h / 2, 'prédio')); });
+  PREDIOS.forEach(function(p){ if (!p.nome || vistos[p.nome]) return; vistos[p.nome] = 1; var d0 = item(p.nome, p.x + p.w / 2, p.y + p.h / 2, SUBT[p.id] || 'prédio'); d0.id = p.id; predios.push(d0); });
   predios.forEach(function(d){ var m = /^Ala (\d+)/.exec(d.nome); if (m) (alas[+m[1]] = alas[+m[1]] || []).push(d); });
   predios.forEach(function(d){ if (/^Ala \d/.test(d.nome)) return; if (/^Estacionamento/.test(d.nome)){ d.tipo = 'estacionamento'; patios.push(d); } else outros.push(d); });
   PATIOS.forEach(function(p){ var b = caixa(p.pts); porAla(item(p.nome, b.x + b.w / 2, b.y + b.h / 2, /^Estac/.test(p.nome) ? 'estacionamento' : 'pátio'), patios); });
@@ -2243,14 +2327,27 @@ function montarDestinos(){
   PINOS.forEach(function(p){ porAla(item(p.nome, p.x, p.y, 'pino do quadro', p.cor), pinos); });
   ROADS.forEach(function(r){ if (!r.nome || vistos[r.nome]) return; vistos[r.nome] = 1; ruas.push(item(r.nome, r.x + r.w / 2, r.y + r.h / 2, 'rua')); });
   VIAS.forEach(function(v){ if (!v.nome || vistos[v.nome]) return; vistos[v.nome] = 1; var q = polyPonto(v.pts, polyComp(v.pts) / 2); ruas.push(item(v.nome, q.x, q.y, 'rua')); });
-  function rot(k){ return 'Ala ' + (k > 0 && k < 10 ? '0' + k : k); }
+  var rot = rotAla;
   /* ambulatório: fica dentro da Ala 13 (informado pelo responsável) */
-  SAUDE.forEach(function(s){ outros.push(item(s.nome + ' · ' + s.ala, s.x, s.y, 'ambulatório')); var m = /\d+/.exec(s.ala); if (m && alas[+m[0]]){ var d = item(s.nome + ' · ' + s.ala, s.x, s.y, 'ambulatório'); d.dup = true; alas[+m[0]].push(d); } });
+  function alvo(id){ var p = PREDIOS.filter(function(q){ return q.id === id; })[0]; if (p) return [p.x + p.w / 2, p.y + p.h / 2]; var t = PATIOS.filter(function(q){ return q.id === id; })[0]; if (t){ var b = caixa(t.pts); return [b.x + b.w / 2, b.y + b.h / 2]; } return null; }
+  PLANTA.forEach(function(A){
+    var c = A.id && alvo(A.id); if (!c) return;
+    var g = alas[A.a] = alas[A.a] || [], pri = g.filter(function(d){ return d.nome === rot(A.a); })[0];
+    if (!pri){ pri = item(rot(A.a), c[0], c[1], 'prédio'); g.push(pri); }
+    if (A.r) pri.tipo = A.r; pri.ord = 0; pri.alias = A.k || '';
+    (A.l || []).forEach(function(L){
+      var pos = L.pos || (L.alvo && alvo(L.alvo)) || c, onde = L.p === 'em frente' ? 'em frente à ' + rot(A.a) : L.p === 'perto' ? 'perto da ' + rot(A.a) : L.p === 'complexo' ? 'complexo da ' + rot(A.a) : rot(A.a) + (L.p ? ' · ' + L.p : '');
+      var d = item(L.n + (L.n.indexOf('Ala ') >= 0 ? '' : ' · ' + rot(A.a)), pos[0], pos[1], onde + (L.x ? ' · ' + L.x : '')); d.ord = 0.3; d.alias = L.k || '';
+      if (L.fora){ outros.push(d); d = Object.assign({}, d); d.dup = true; }
+      g.push(d);
+    });
+  });
+  function ord(d){ return d.ord != null ? d.ord : ordem[d.tipo] != null ? ordem[d.tipo] : 0.2; }
   var ordem = { 'prédio':0, 'ambulatório':0.5, 'estacionamento':1, 'pátio':1, 'ônibus interno':2, 'pino do quadro':3 }, G = [];
   Object.keys(alas).map(Number).sort(function(a, b){ return a - b; }).forEach(function(k){
-    var it = alas[k].sort(function(a, b){ return (ordem[a.tipo] - ordem[b.tipo]) || a.nome.localeCompare(b.nome); }), pri = it.filter(function(d){ return d.nome.indexOf(rot(k) + ' · ') === 0; })[0];
+    var it = alas[k].sort(function(a, b){ return (ord(a) - ord(b)) || a.nome.localeCompare(b.nome); }), pri = it.filter(function(d){ return d.nome.indexOf(rot(k) + ' · ') === 0; })[0];
     it.forEach(function(d){ if (d.tipo === 'prédio' && /^Ala \d+[A-Z]/.test(d.nome)) d.tipo = 'prédio anexo'; });
-    G.push({ chave:'ala' + k, chip:rot(k), titulo:rot(k), sub:pri ? pri.nome.split(' · ').slice(1).join(' · ') : '', itens:it });
+    G.push({ chave:'ala' + k, chip:rot(k), titulo:rot(k), sub:(PLANTA.filter(function(A){ return A.a === k; })[0] || {}).r || '', itens:it });
   });
   outros.sort(function(a, b){ return a.nome.localeCompare(b.nome); });
   ruas.sort(function(a, b){ return (num(a.nome) - num(b.nome)) || a.nome.localeCompare(b.nome); });
@@ -2261,7 +2358,7 @@ function montarDestinos(){
   G.push({ chave:'ruas', chip:'Ruas', titulo:'Ruas e avenidas', sub:'', itens:ruas });
   // pontos de chegada já encaixados (a pé e de carro)
   var bl = gpsBloqueios();
-  G.forEach(function(g){ g.itens.forEach(function(d){ var pe = gpsEncaixar(d.x, d.y, ACEITA_PE, 80, bl); d.pe = pe; d.carro = pe ? gpsPontoCarro(pe.x, pe.y, bl) : null; d.busca = semAcento(d.nome + ' ' + (/^ala/.test(g.chave) ? g.titulo + ' ' + g.sub + ' ' : '') + d.tipo); d.busca += ' ' + d.busca.replace(/\b0+(\d)/g, '$1'); }); });
+  G.forEach(function(g){ g.itens.forEach(function(d){ var pe = gpsEncaixar(d.x, d.y, ACEITA_PE, 80, bl); d.pe = pe; d.carro = pe ? gpsPontoCarro(pe.x, pe.y, bl) : null; d.busca = semAcento(d.nome + ' ' + (d.alias || '') + ' ' + (/^ala/.test(g.chave) ? g.titulo + ' ' : '') + d.tipo); d.busca += ' ' + d.busca.replace(/\b0+(\d)/g, '$1'); }); });
   return (DESTINOS = G);
 }
 
@@ -2495,6 +2592,7 @@ abrirMenu = function(){
   $('pPort').onclick = function(){ fechar(); respawn('portaria'); };
   $('pLoc').onclick = function(){ locModal(); };
   $('pAjuda').onclick = abrirAjuda; $('pComp').onclick = abrirCompartilhar;
+  $('pComp').insertAdjacentHTML('afterend', '<button class="pequeno sec" id="pPlanta">🏭 Conhecendo a planta</button>'); $('pPlanta').onclick = abrirPlanta;
   if (DONO.ok){ $('pComp').insertAdjacentHTML('afterend', '<button class="pequeno sec" id="pDono">' + (ehDono() ? '👑 Dono' : '👁 Vendo como usuário · 👑 Dono') + '</button>'); $('pDono').onclick = abrirDono; }
 };
 $('btMenu').onclick = function(){ abrirMenu(); };
@@ -3331,7 +3429,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '1161fd818174';
+var VERSAO = '626d9b68128c';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0;
