@@ -2155,6 +2155,7 @@ function donoAplicar(){
   document.body.classList.toggle('dono', ehDono()); document.body.classList.toggle('verUsuario', DONO.ok && !ehDono());
   var t = $('chipDono'); if (t){ t.hidden = !DONO.ok; t.textContent = ehDono() ? '👑 Modo dono' : '👁 Vendo como usuário'; }
   if (typeof LOC === 'object' && LOC){ locCalc(); locBotao(); }
+  if (DONO.verVisto !== ehDono() + ':' + !!SEG){ DONO.verVisto = ehDono() + ':' + !!SEG; DESTINOS = null; }
 }
 (function(){
   var m = /(?:^#|[-&#])dono=([A-Za-z0-9_-]{8,64})/.exec(location.hash), k = m ? m[1] : null, salvo = null;
@@ -2162,13 +2163,14 @@ function donoAplicar(){
   try { salvo = localStorage.getItem('gts_dono'); DONO.ver = localStorage.getItem('gts_ver') || 'dono'; } catch (e) {}
   donoConferir(k || salvo, function(ok){
     DONO.ok = ok;
+    if (ok) segAbrir(k || salvo, function(){ donoAplicar(); });
     if (ok && k){ try { localStorage.setItem('gts_dono', k); localStorage.setItem('gts_ver', 'dono'); } catch (e) {} DONO.ver = 'dono'; setTimeout(function(){ legenda('👑 <b>Modo dono</b> ativado neste aparelho.', 'ok', 3200); }, 600); }
     else if (k && !ok) setTimeout(function(){ legenda('Link de dono inválido. O mapa abriu no modo usuário.', 'alerta', 3600); }, 600);
     donoAplicar();
   });
 })();
 function donoVerComo(v){ DONO.ver = v; try { localStorage.setItem('gts_ver', v); } catch (e) {} donoAplicar(); }
-function donoSair(){ DONO.ok = false; try { localStorage.removeItem('gts_dono'); localStorage.removeItem('gts_ver'); } catch (e) {} donoAplicar(); }
+function donoSair(){ DONO.ok = false; SEG = null; try { localStorage.removeItem('gts_dono'); localStorage.removeItem('gts_ver'); } catch (e) {} donoAplicar(); }
 function abrirDono(){
   var u = linkPublico();
   abrir('<div class="tag">👑 Dono</div><h3>Modo dono</h3>' +
@@ -2234,26 +2236,22 @@ function semAcento(t){ return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
 var DESTINOS = null;
 /* ---------- Conhecendo a planta: o que tem em cada Ala (texto "Conhecendo a VW", fornecido pelo responsável) ---------- */
 function rotAla(k){ return 'Ala ' + (k > 0 && k < 10 ? '0' + k : k); }
-var FONES = [
-  ['Ambulatório médico (não é emergência)', 'Ramal 2346 / 4688'],
-  ['Site (desligar / ligar energia)', 'Ramal 4219'],
-  ['Prefixo dos telefones', '4347']
-];
+var FONES = []; /* telefones: só no modo dono (vêm do SEGREDO) */
 var PLANTA = [
   { a:0, id:'ala0', r:'' },
   { a:1, id:'ala1', r:'Estamparia 1 e 2 (popular 12-26)', l:[{ n:'Estamparia 1 e 2' }] },
   { a:2, id:'ala2', r:'Logística · Almoxarifado Central · Compras · Expedição Curitiba', l:[
     { n:'Galpão de Logística' }, { n:'Almoxarifado Central', k:'almox' }, { n:'Compras' }, { n:'Expedição Curitiba' },
-    { n:'Compactadora de veículo sucata', p:'em frente' }, { n:'Casa de máquinas', p:'em frente', k:'casa de maquinas' }, { n:'Cavalete de entrada de gás', p:'em frente' }] },
+    { n:'Compactadora de veículo sucata', p:'em frente' }, { n:'Casa de máquinas', p:'em frente', k:'casa de maquinas' }] },
   { a:3, id:'ala3', r:'Armação Saveiro (27X) · Recebimento · Banco Itaú', l:[
     { n:'Armação Saveiro / 27X', p:'1º andar' }, { n:'Recebimento', p:'térreo' }, { n:'Banco Itaú', p:'térreo' }, { n:'Partes móveis (porta-malas etc.)', p:'térreo' }] },
   { a:4, id:'ala4', r:'Armação PNVS · Restaurante · Manutenção', l:[
     { n:'Armação PNVS (Polo, Nivus, Virtus, Saga)', p:'1º andar' }, { n:'Recebimento', p:'térreo' }, { n:'Parte estrutural (montagem do chassi)', p:'térreo' },
     { n:'Restaurante', p:'térreo', k:'refeitorio almoco' }, { n:'Manutenção', p:'térreo' }] },
   { a:5, id:'ala5', r:'Armação PNVS (partes móveis) · Manutenção Site · Museu', l:[
-    { n:'Armação PNVS (partes móveis)' }, { n:'Manutenção Site', p:'térreo', x:'ramal 4219 para desligar/ligar energia', k:'energia eletrica' },
+    { n:'Armação PNVS (partes móveis)' }, { n:'Manutenção Site', p:'térreo', k:'energia eletrica' },
     { n:'Recebimento', p:'térreo' }, { n:'Museu', p:'térreo' },
-    { n:'Estoque de materiais (cofre)', p:'1º andar' }, { n:'Estoque de peças (para-choque, lanterna)', p:'1º andar' }, { n:'Recebimento', p:'1º andar' },
+    { n:'Estoque de materiais', p:'1º andar' }, { n:'Estoque de peças (para-choque, lanterna)', p:'1º andar' }, { n:'Recebimento', p:'1º andar' },
     { n:'Antigo corte de chapas', p:'porão' }, { n:'Canteiros das empreiteiras', p:'porão' }, { n:'Assessorias de Segurança do Trabalho', p:'porão', k:'sesmt seguranca' }] },
   { a:6, id:'patioF', r:'Antiga Fundição · hoje é o Pátio F (estacionamento)', k:'fundicao' },
   { a:7, id:'ala7', r:'RH corporativo · Auditório · Antigo SENAI', l:[
@@ -2267,8 +2265,8 @@ var PLANTA = [
   { a:11, id:'ala11', r:'Logística (térreo e vasilhame)' },
   { a:12, r:'Depósito de tintas · Misturador de tintas' },
   { a:13, id:'ala13', r:'Ambulatório · Bombeiro · Pintura · SSMA · Escritórios', l:[
-    { n:'Ambulatório médico', p:'porão', x:'ramal 2346 / 4688 (não é emergência)', pos:[SAUDE[0].x, SAUDE[0].y], fora:true, k:'ambulatorio saude enfermaria medico' },
-    { n:'Bombeiro', p:'porão', fora:true, k:'brigada' }, { n:'Segurança patrimonial', p:'porão', fora:true, k:'vigilancia' },
+    { n:'Ambulatório médico', p:'porão', pos:[SAUDE[0].x, SAUDE[0].y], fora:true, k:'ambulatorio saude enfermaria medico' },
+    { n:'Bombeiro', p:'porão', fora:true, k:'brigada' },
     { n:'Tanques de armazenagem', p:'porão' }, { n:'Sala de cera', p:'porão' }, { n:'Sala da caldeira', p:'porão' },
     { n:'Manutenção', p:'térreo' }, { n:'Banco Itaú', p:'térreo' }, { n:'Linha virtual para Curitiba', p:'térreo' },
     { n:'Forno de pirólise', p:'térreo' }, { n:'Decor / glúten (cuba de cera líquida que injeta no chassi)', p:'térreo' }, { n:'Expedição Virtus Curitiba', p:'térreo' },
@@ -2278,8 +2276,8 @@ var PLANTA = [
   { a:14, id:'ala14', r:'Montagem do veículo · Logística', l:[
     { n:'"Buraco do rato" (linha de transferência de motor para o térreo)', p:'porão' }, { n:'Montagem do veículo (geral)', p:'térreo' },
     { n:'Montagem do veículo (parte interna)', p:'1º andar' }, { n:'Logística' }] },
-  { a:17, id:'ala17', r:'Prédio da Presidência', l:[
-    { n:'Design' }, { n:'Modelação' }, { n:'Presidência' }, { n:'Led test' }, { n:'Bunker' }, { n:'Depósito de inflamáveis' }, { n:'Oficina pré-lançamento' }] },
+  { a:17, id:'ala17', r:'Design · Modelação · Testes · Oficina pré-lançamento', l:[
+    { n:'Design' }, { n:'Modelação' }, { n:'Led test' }, { n:'Depósito de inflamáveis' }, { n:'Oficina pré-lançamento' }] },
   { a:19, r:'Teste de aerodinâmica do motor · 19A: túnel de vento · 19B: preparação de veículo (teste)' },
   { a:20, id:'ala20', r:'Empresa SM (sistema modular): monta conjuntos do veículo' },
   { a:21, r:'Popular "Sonda" · área alugada' },
@@ -2292,12 +2290,36 @@ var SUBT = { ala8a:'Modelação · complexo da Ala 08', ala8b:'Tryout · há um 
   depovert:'Ala 13 · depósito vertical de veículos', subestacao:'Subestação elétrica · perto da Via Anchieta', ete:'Estação de tratamento de efluentes · perto do heliporto', senai:'SENAI' };
 var OUTROS_LOC = [['Heliporto', 'em frente à portaria Anchieta (ainda não marcado no mapa)'], ['ETE', 'estação de tratamento de efluentes, perto do heliporto'],
   ['Subestação elétrica 88 kV', 'perto da Via Anchieta'], ['Teste de corrosão', 'perto da Ala 10'], ['SENAI', 'Ala 05A']];
+/* informações sensíveis (ramais e locais restritos): vão cifradas (AES-GCM, chave derivada da chave do dono);
+   só abrem no aparelho que entrou com o link de dono. O texto aberto não está no site. */
+var SEGREDO = 'HYT22O35ZXbjN8fZ5MPqnpAj5KeukR8bpElOwq4M3QkKZhGt4m8o9A/N+1pUy3+c7aw+KJbk+Je9m6IFY6WSPauOMHGxNoeNfsOawRvZ2XYWtdt1R++mOtJSbRQs3SpOJ/wTO74O2cEVTy68Msy0fxUkz77O5aBSF9xRfaN1x1GIIZfUc1AesYXwQkKZIs18Wa9rBZhlUb8Q96QS2X1fdKkMk99JjfNiZfiWag00Zb6WX+pD+AFNimp7p3LvsBCkWyT/K9coX6N3jSGI8G4CXYmfZe2/RKT4V+jBDeSFhdhjJG1mLyTjkWZhQoqb8q7hpkjVgKeQfhXRQI06dBwfi6+6dWisqEQErtTxTiakoQ/yO1OOfy1JszGJP5jgX2pc22cKtPCmpmcFvXMcnFIDiTCo5VO5a5eyrcF3nY6OhUlAcVzQe444a/EknR0ZT9Chl3OA68CAim3zB/pmV/eLF09MXDZ5tecBWJ+juHS74B1WCiIXvCXhxbmZ5Kto5jJ0NMwINjN/sxaAHMy1f1Ertrydvf1MFojb+qww8LL0yV/PcKIs/xFnIUF3pgGDD2iVLX34sreJaqvl7WlcjE3XAj7FtgR42VdTExXl5yzQN/8CfOjSWgfTpGF+OU3kQXXITVyB4h/ZsmM2tt2lJa+mnqUrizQMw4Fs1vtiFAKbVA288ZFmP6GDDFua9tswn7Orzlq+nWF2T2SQaXMlL6YPEbA2LwrLbUReQgRIzCWmYk0UzT/u33WEIT86fDh23kIBjYM7xumNAbVDLyqTlFm78WWXGLbxKS2syDxJKgoRF9PPcwFMfqYhepszSrwkusrv8xXNWNQKMLecodN6SL4YuetZhpmQdpBGGHlpO6XqsNgue9SZNd1WjC6OTPMLtngoEfRvMNL/f9YXa0fsVVgxaMIQ6GDX+QdKZS6Oaz5b6G1AjzZL6zlML6E2XSfjhCPPaVFQqmOKidMIxVfw8uNfcqI0CJO+EYHyLi/dnRUm+L+9kcNuPPLBmbnfhctZLzI2VROiiztSVD0iQSKcLG1M2UDTtSJoHbKK/gMI3eU/PVfhHedaHtuGHxHaaFWjXv/poQ4CCJfJnw==', SEG = null;
+function segAbrir(k, cb){
+  try {
+    var bin = atob(SEGREDO), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var cs = crypto.subtle, te = new TextEncoder();
+    cs.importKey('raw', te.encode(k), 'PBKDF2', false, ['deriveKey']).then(function(b){
+      return cs.deriveKey({ name:'PBKDF2', salt:u.slice(0, 16), iterations:200000, hash:'SHA-256' }, b, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+    }).then(function(ch){ return cs.decrypt({ name:'AES-GCM', iv:u.slice(16, 28) }, ch, u.slice(28)); })
+      .then(function(t){ SEG = JSON.parse(new TextDecoder().decode(t)); cb(true); }, function(){ cb(false); });
+  } catch (e) { cb(false); }
+}
+function fonesEf(){ return ehDono() && SEG ? SEG.fones : FONES; }
+function plantaEf(){
+  if (!(ehDono() && SEG)) return PLANTA;
+  return PLANTA.map(function(A){
+    var B = Object.assign({}, A); if (SEG.r && SEG.r[A.a]) B.r = SEG.r[A.a];
+    B.l = (A.l || []).map(function(L){ var M = Object.assign({}, L);
+      (SEG.troca || []).forEach(function(t){ if (t.a === A.a && t.n === L.n){ if (t.x) M.x = t.x; if (t.nn) M.n = t.nn; } }); return M; });
+    (SEG.itens || []).forEach(function(t){ if (t.a === A.a) B.l.push(t.L); });
+    return B;
+  });
+}
 function rotPiso(p, a){ return p === 'em frente' ? 'Em frente à ' + rotAla(a) : p === 'perto' ? 'Perto da ' + rotAla(a) : p === 'complexo' ? 'No complexo da ' + rotAla(a) : p.charAt(0).toUpperCase() + p.slice(1); }
 function abrirPlanta(){
   var podeIr = !(typeof naTelaInicial === 'function' && naTelaInicial());
   var h = '<div class="tag">🏭 Planta</div><h3>Conhecendo a planta</h3><p class="locNota">O que tem em cada Ala, por andar.' + (podeIr ? ' Toque em <b>📍 Ir</b> para ver a rota.' : ' Abra o mapa para traçar a rota até cada Ala.') + ' Tudo isto também aparece na 🔍 busca.</p>' +
-    '<div class="fones"><b>📞 Telefones úteis</b>' + FONES.map(function(f){ return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div><div class="planta">';
-  PLANTA.forEach(function(A){
+    (fonesEf().length ? '<div class="fones"><b>📞 Telefones úteis</b>' + fonesEf().map(function(f){ return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' : '') + '<div class="planta">';
+  plantaEf().forEach(function(A){
     if (!A.r) return;
     var pisos = {}, ordem = [];
     (A.l || []).forEach(function(L){ var k = L.p || ''; if (!pisos[k]){ pisos[k] = []; ordem.push(k); } pisos[k].push(L.n + (L.x ? ' (' + L.x + ')' : '')); });
@@ -2330,7 +2352,7 @@ function montarDestinos(){
   var rot = rotAla;
   /* ambulatório: fica dentro da Ala 13 (informado pelo responsável) */
   function alvo(id){ var p = PREDIOS.filter(function(q){ return q.id === id; })[0]; if (p) return [p.x + p.w / 2, p.y + p.h / 2]; var t = PATIOS.filter(function(q){ return q.id === id; })[0]; if (t){ var b = caixa(t.pts); return [b.x + b.w / 2, b.y + b.h / 2]; } return null; }
-  PLANTA.forEach(function(A){
+  plantaEf().forEach(function(A){
     var c = A.id && alvo(A.id); if (!c) return;
     var g = alas[A.a] = alas[A.a] || [], pri = g.filter(function(d){ return d.nome === rot(A.a); })[0];
     if (!pri){ pri = item(rot(A.a), c[0], c[1], 'prédio'); g.push(pri); }
@@ -2347,7 +2369,7 @@ function montarDestinos(){
   Object.keys(alas).map(Number).sort(function(a, b){ return a - b; }).forEach(function(k){
     var it = alas[k].sort(function(a, b){ return (ord(a) - ord(b)) || a.nome.localeCompare(b.nome); }), pri = it.filter(function(d){ return d.nome.indexOf(rot(k) + ' · ') === 0; })[0];
     it.forEach(function(d){ if (d.tipo === 'prédio' && /^Ala \d+[A-Z]/.test(d.nome)) d.tipo = 'prédio anexo'; });
-    G.push({ chave:'ala' + k, chip:rot(k), titulo:rot(k), sub:(PLANTA.filter(function(A){ return A.a === k; })[0] || {}).r || '', itens:it });
+    G.push({ chave:'ala' + k, chip:rot(k), titulo:rot(k), sub:(plantaEf().filter(function(A){ return A.a === k; })[0] || {}).r || '', itens:it });
   });
   outros.sort(function(a, b){ return a.nome.localeCompare(b.nome); });
   ruas.sort(function(a, b){ return (num(a.nome) - num(b.nome)) || a.nome.localeCompare(b.nome); });
@@ -3429,7 +3451,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '626d9b68128c';
+var VERSAO = '35f14e46f0f2';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0;
