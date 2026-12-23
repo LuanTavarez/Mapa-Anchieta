@@ -683,6 +683,7 @@ maq('banco', 1075, 315, 1081, 316.6); maq('banco', 988, 322.5, 993, 324);
 /* ----- alfinetes do quadro: sem significado (confirmado), não aparecem no mapa ----- */
 var PINOS = [];
 /* ----- saúde: o ambulatório fica na Ala 13 (informado pelo responsável; o ponto exato dentro da Ala não está na planta) ----- */
+PREDIOS.forEach(function(p){ if (p.id === 'posto') p.curto = 'Posto / Oficina'; }); /* nome curto só no desenho do mapa */
 var SAUDE = [{ nome:'Ambulatório', ala:'Ala 13', x:815, y:178 }];
 var PONTOS = [
   { nome:'Portaria', x:995, y:298.4 }, { nome:'Ala 0', x:1060, y:298.4 }, { nome:'Ala 02', x:952, y:225.6 }, { nome:'Ala 13', x:770, y:225.6 },
@@ -1101,7 +1102,7 @@ function telhado(c, p, det){
     if (p.w > 18 && p.h > 14){ c.fillStyle = 'rgba(170,210,255,.16)'; for (var sx = p.x + 6; sx < p.x + p.w - 6; sx += 14) c.fillRect(sx, p.y + 3, 2.2, p.h - 6);
       var sem = Math.round(p.x * 7 + p.y); for (var i = 0; i < Math.min(8, p.w * p.h / 300); i++){ sem = sem * 16807 % 2147483647; var hx = p.x + 3 + (sem % 1000) / 1000 * (p.w - 8); sem = sem * 16807 % 2147483647; var hy = p.y + 3 + (sem % 1000) / 1000 * (p.h - 8);
         c.fillStyle = '#6b717c'; c.fillRect(hx, hy, 3, 2.2); c.fillStyle = '#3c4048'; c.beginPath(); c.arc(hx + 1.5, hy + 1.1, 0.7, 0, 7); c.fill(); } }
-    var nome = p.nome.toUpperCase(), tam = Math.max(1.4, Math.min(6, p.w / (nome.length * 0.55), p.h * 0.5));
+    var nome = (p.curto || p.nome).toUpperCase(), tam = Math.max(1.4, Math.min(6, p.w / (nome.length * 0.55), p.h * 0.5));
     if (p.h > p.w * 1.6){ c.save(); c.translate(p.x + p.w / 2, p.y + p.h / 2); c.rotate(-Math.PI / 2); tam = Math.max(1.4, Math.min(5, p.h / (nome.length * 0.55), p.w * 0.6)); textoMundo(c, nome, 0, tam * 0.36, tam, 'rgba(255,255,255,.55)'); c.restore(); }
     else textoMundo(c, nome, p.x + p.w / 2, p.y + p.h / 2 + tam * 0.36, tam, 'rgba(255,255,255,.55)');
   }
@@ -1445,14 +1446,16 @@ function desenharMapa(){
   PONTOS.forEach(function(p){ var q = P(p.x, p.y); x.fillStyle = '#5b8def'; rr(x, q[0] - 7, q[1] - 7, 14, 14, 3); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = '#fff'; x.font = '800 9px "Barlow Condensed", Arial'; x.fillText('BUS', q[0], q[1] + 3);
     if (z > 1.4){ x.font = '700 11px "Barlow Condensed", Arial'; x.fillStyle = '#cfdcff'; x.fillText(p.nome, q[0], q[1] + 19); } });
   SAUDE.forEach(function(s){ var q = P(s.x, s.y), h = Math.max(9, Math.min(14, 3 * z)); x.fillStyle = '#fff'; rr(x, q[0] - h, q[1] - h, 2 * h, 2 * h, 3); x.fill(); x.strokeStyle = '#d4202a'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#d4202a'; x.fillRect(q[0] - h * 0.22, q[1] - h * 0.7, h * 0.44, h * 1.4); x.fillRect(q[0] - h * 0.7, q[1] - h * 0.22, h * 1.4, h * 0.44);
-    if (z > 1.1){ x.font = '800 12px "Barlow Condensed", Arial'; x.lineJoin = 'round'; x.strokeStyle = 'rgba(0,0,0,.85)'; x.lineWidth = 3; x.strokeText(s.nome.toUpperCase(), q[0], q[1] + h + 13); x.fillStyle = '#fff'; x.fillText(s.nome.toUpperCase(), q[0], q[1] + h + 13); } });
+    if (z > 2){ x.font = '800 12px "Barlow Condensed", Arial'; x.lineJoin = 'round'; x.strokeStyle = 'rgba(0,0,0,.85)'; x.lineWidth = 3; x.strokeText(s.nome.toUpperCase(), q[0], q[1] + h + 13); x.fillStyle = '#fff'; x.fillText(s.nome.toUpperCase(), q[0], q[1] + h + 13); } });
   // nomes legíveis por cima do mapa (tamanho de tela, conforme o zoom)
   x.textAlign = 'center'; x.lineJoin = 'round';
   function rot(t, px, py, tam, cor, ang){ x.save(); x.translate(px, py); if (ang) x.rotate(ang); x.font = '800 ' + tam + 'px "Barlow Condensed", Arial'; x.lineWidth = 3.5; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(t, 0, tam * 0.35); x.fillStyle = cor; x.fillText(t, 0, tam * 0.35); x.restore(); }
   if (z > 1.7) ROADS.forEach(function(r){ if (!r.nome || r.w * r.h < 120) return; var vert = r.h > r.w, q = P(r.x + r.w / 2, r.y + r.h / 2); if (q[0] < -50 || q[1] < -50 || q[0] > W + 50 || q[1] > H + 50) return; rot(r.nome.toUpperCase(), q[0], q[1], 10, 'rgba(255,255,255,.8)', vert ? -Math.PI / 2 : 0); });
   PATIOS.forEach(function(p){ var b = caixa(p.pts), q = P(b.x + b.w / 2, b.y + b.h / 2), grande = !p.pessoal; if (!grande && z < 1.7) return; rot((grande ? p.nome : p.nome.replace('Estacionamento', 'Estac.')).toUpperCase(), q[0], q[1], grande ? Math.max(12, Math.min(22, b.w * z / 6)) : 10, grande ? '#ffe9a8' : '#cfd6e6'); });
-  PREDIOS.forEach(function(p){ var larg = Math.max(p.w, p.h) * z; if (larg < 26) return; var q = P(p.x + p.w / 2, p.y + p.h / 2), nome = p.nome.split(' · ')[0], tam = Math.max(9, Math.min(18, larg / 5.5)), vert = p.h > p.w * 1.6 && p.w * z < x.measureText(nome).width + 8;
-    rot(nome.toUpperCase(), q[0], q[1], tam, '#ffffff', vert ? -Math.PI / 2 : 0); });
+  PREDIOS.forEach(function(p){ var larg = Math.max(p.w, p.h) * z; if (larg < 26 || !p.nome) return; var q = P(p.x + p.w / 2, p.y + p.h / 2), nome = (p.curto || p.nome).split(' · ')[0].toUpperCase(), tam = Math.max(9, Math.min(18, larg / 5.5));
+    x.font = '800 ' + tam + 'px "Barlow Condensed", Arial'; var tw = x.measureText(nome).width, vert = p.h > p.w * 1.6 && p.w * z < tw + 8, cabe = (vert ? p.h : p.w) * z - 6;
+    if (tw > cabe) tam = Math.max(8, tam * cabe / tw); /* nome não passa da borda do prédio */
+    rot(nome, q[0], q[1], tam, '#ffffff', vert ? -Math.PI / 2 : 0); });
   PINOS.forEach(function(p){ var q = P(p.x, p.y); pino(x, q[0], q[1], p.cor, 7); });
   var pul = 0.5 + 0.5 * Math.sin(T * 4 + performance.now() / 300);
   MISSOES.forEach(function(m){ var q = P(m.x, m.y), feito = DB.missoes[m.id]; x.fillStyle = feito ? '#9aa3ad' : '#ffd23f';
@@ -1494,9 +1497,11 @@ function alternarMapa(){
    ===================================================================== */
 var GPS = { GS:2, GW:Math.ceil(MW / 2), GH:Math.ceil(MH / 2), terr:null, bloq:null, campo:null, calc:null, chave:'', alvo:null, rota:null, rotaT:0, way:null, dist:0, nome:'', cor:'#ffd23f', ultX:0, ultY:0 };
 // classes de terreno: 0 fora · 1 faixa verde · 2 travessia · 3 rua · 4 dentro de Ala · 5 pátio · 6 área aberta · 7 célula de robô
+var BEIRA_PE = 1.8;
 var GPS_CUSTO = {
-  pe:      [0, 1, 1, 45, 1.3, 5, 4, 80],
+  pe:      [0, 1, 1, 45, 3, 5, 7, 80], // dentro de Ala custa mais: só entra no prédio de destino, não corta caminho por dentro dos galpões
   veiculo: [0, 70, 1.4, 1, 90, 2, 7, 200],
+  // a pé, onde não há faixa verde: andar pela lateral da rua (custo 1,8) em vez de cortar terreno aberto (7)
   empilh:  [0, 70, 1.4, 1, 1.4, 3, 7, 200]
 };
 function gpsTerreno(){
@@ -1515,6 +1520,10 @@ function gpsTerreno(){
     t[k] = c;
   }
   GPS.terr = t;
+  var be = new Uint8Array(W * H); // beira de rua: área aberta colada numa rua (até 2 células)
+  for (j = 0; j < H; j++) for (i = 0; i < W; i++){ if (t[j * W + i] !== 6) continue;
+    perto: for (var dj = -2; dj <= 2; dj++) for (var di = -2; di <= 2; di++){ var a = i + di, b2 = j + dj; if (a < 0 || b2 < 0 || a >= W || b2 >= H) continue; var tc = t[b2 * W + a]; if (tc === 3 || tc === 2){ be[j * W + i] = 1; break perto; } } }
+  GPS.beira = be;
 }
 function gpsBloqueios(){ // sólidos (paredes, prédios, fileiras de carros, portões fechados)
   var W = GPS.GW, H = GPS.GH, g = GPS.GS, b = new Uint8Array(W * H), e = 0.05;
@@ -1532,7 +1541,7 @@ function gpsNovoCalc(x, y, modo){
   var N = GPS.GW * GPS.GH, d = new Float32Array(N); d.fill(Infinity);
   var c = gpsCelula(x, y), k0 = c.j * GPS.GW + c.i;
   var custo = new Float32Array(N), tab = GPS_CUSTO[modo], bl = gpsBloqueios(), t = GPS.terr;
-  for (var k = 0; k < N; k++) custo[k] = (t[k] === 0 || bl[k]) ? 0 : tab[t[k]];
+  for (var k = 0; k < N; k++) custo[k] = (t[k] === 0 || bl[k]) ? 0 : (modo === 'pe' && GPS.beira[k]) ? BEIRA_PE : tab[t[k]];
   d[k0] = 0;
   var C = { d:d, custo:custo, hk:new Int32Array(1024), hv:new Float32Array(1024), n:0, feito:new Uint8Array(N) };
   gpsPush(C, k0, 0); return C;
@@ -1596,7 +1605,12 @@ function gpsVaga(ii, jj, bl){
   for (var i = 0; i < CROSS.length; i++) if (dentro(CROSS[i], px, py, 5)) return false;
   return true;
 }
-function gpsPontoCarro(x, y, bl){ return gpsEncaixar(x, y, ACEITA_CARRO, 60, bl, gpsVaga) || gpsEncaixar(x, y, ACEITA_CARRO, 60, bl); }
+function gpsForaFaixa(ii, jj){ var px = ii * GPS.GS + GPS.GS / 2, py = jj * GPS.GS + GPS.GS / 2; for (var i = 0; i < CROSS.length; i++) if (dentro(CROSS[i], px, py, 5)) return false; return true; }
+var ACEITA_PARAR = function(t){ return t === 3 || t === 5 || t === 6; };
+function gpsPontoCarro(x, y, bl){
+  return gpsEncaixar(x, y, ACEITA_CARRO, 12, bl, gpsVaga) || gpsEncaixar(x, y, ACEITA_PARAR, 12, bl, gpsForaFaixa) // até ~70 m: vaga boa ou a própria rua
+      || gpsEncaixar(x, y, ACEITA_CARRO, 60, bl, gpsVaga) || gpsEncaixar(x, y, ACEITA_CARRO, 60, bl);
+}
 function gpsEncaixar(x, y, aceita, raio, bl, extra){
   gpsTerreno(); bl = bl || gpsBloqueios(); var W = GPS.GW, H = GPS.GH, g = GPS.GS, c = gpsCelula(x, y);
   for (var r = 0; r <= (raio || 80); r++){ var melhor = null, dm = 1e9;
@@ -1606,6 +1620,19 @@ function gpsEncaixar(x, y, aceita, raio, bl, extra){
     if (melhor) return melhor; }
   return null;
 }
+
+// prédio sem entrada no mapa: todos os pontos acessíveis em volta dele (a rota vai para o lado mais perto de quem está indo)
+function gpsEntradas(x, y, bl){
+  var pr = null, i, j; for (i = 0; i < PREDIOS.length; i++){ var p = PREDIOS[i]; if (x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h){ pr = p; break; } }
+  if (!pr) return null;
+  var W = GPS.GW, H = GPS.GH, g = GPS.GS, M = 4, out = [], t = GPS.terr;
+  var i0 = Math.max(0, Math.floor((pr.x - M) / g)), i1 = Math.min(W - 1, Math.floor((pr.x + pr.w + M) / g)), j0 = Math.max(0, Math.floor((pr.y - M) / g)), j1 = Math.min(H - 1, Math.floor((pr.y + pr.h + M) / g));
+  for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++){ var k = j * W + i; if (!ACEITA_PE(t[k]) || bl[k] || t[k] === 3) continue;
+    var px = i * g + g / 2, py = j * g + g / 2, dx = Math.max(pr.x - px, 0, px - pr.x - pr.w), dy = Math.max(pr.y - py, 0, py - pr.y - pr.h);
+    if (Math.hypot(dx, dy) <= M) out.push({ x:px, y:py, k:k }); }
+  return out.length ? out : null;
+}
+function gpsMelhorEntrada(d, cands){ var best = null, bm = Infinity; for (var i = 0; i < cands.length; i++){ var v = d[cands[i].k]; if (v < bm){ bm = v; best = cands[i]; } } return best; }
 
 /* ---------- destino atual ---------- */
 function gpsDestino(){
@@ -1631,6 +1658,7 @@ function marcarDestino(x, y, nome){
   if (!nome && GPS.way && dist(x, y, GPS.way.x, GPS.way.y) < 10){ GPS.way = null; legenda('📍 Destino do GPS removido.', '', 2200); return; }
   // encaixa no ponto acessível mais próximo dentro da planta (a pé) e na rua/pátio mais próximo (carro)
   var bl = gpsBloqueios(), pe = gpsEncaixar(x, y, ACEITA_PE, 80, bl); if (!pe) return;
+  if (pe.r > 2){ var en = gpsEntradas(x, y, bl); if (en){ var C = typeof CAMPOS !== 'undefined' && CAMPOS && CAMPOS.ok && CAMPOS.chave.indexOf(Math.round(JOG.x / 3) + '|' + Math.round(JOG.y / 3) + '|') === 0 ? CAMPOS.pe : null; if (!C){ C = gpsNovoCalc(JOG.x, JOG.y, 'pe'); gpsRodar(C, 1e9); } /* reaproveita o cálculo da lista de destinos */ var me = gpsMelhorEntrada(C.d, en); if (me) pe = { x:me.x, y:me.y, r:pe.r }; } } // chega pelo lado do prédio mais perto de você
   var fora = pe.r > 2, ca = gpsPontoCarro(pe.x, pe.y, bl);
   GPS.way = { x:pe.x, y:pe.y, carro:ca ? { x:ca.x, y:ca.y } : null, nome:nome || nomeLugar(pe.x, pe.y) }; SOM.ok(); if (typeof aoMarcar === 'function') aoMarcar(GPS.way);
   if (!GPS.quieto) legenda('📍 GPS: rota traçada até <b>' + esc(GPS.way.nome) + '</b>' + (fora && !nome ? ' (ponto acessível mais próximo)' : '') + (MIS ? ' — aparece depois da missão em andamento.' : '.'), '', 2800);
@@ -1720,7 +1748,11 @@ function gpsMapa(c, P, z){
   var r = GPS.rota;
   if (r){ c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); var q = P(r.pts[0][0], r.pts[0][1]); c.moveTo(q[0], q[1]);
     for (var m = 1; m < r.pts.length; m++){ q = P(r.pts[m][0], r.pts[m][1]); c.lineTo(q[0], q[1]); }
-    c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 7; c.stroke(); c.strokeStyle = GPS.cor; c.lineWidth = 4; c.stroke(); c.restore(); }
+    c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 7; c.stroke(); c.strokeStyle = GPS.cor; c.lineWidth = 4; c.stroke();
+    if (!JOG.veh && typeof semFaixaEm === 'function'){ c.strokeStyle = '#ff9800'; c.lineWidth = 4; c.beginPath(); var dentro = false; // trechos a pé sem faixa verde, em laranja
+      for (m = 1; m < r.pts.length; m++){ var sf = semFaixaEm(r.pts[m][0], r.pts[m][1]); if (sf){ if (!dentro){ q = P(r.pts[m - 1][0], r.pts[m - 1][1]); c.moveTo(q[0], q[1]); } q = P(r.pts[m][0], r.pts[m][1]); c.lineTo(q[0], q[1]); } dentro = sf; }
+      c.stroke(); }
+    c.restore(); }
   if (GPS.way){ var w = P(GPS.way.x, GPS.way.y); c.save(); c.translate(w[0], w[1]);
     c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 2); c.lineTo(0, -22); c.stroke();
     c.fillStyle = '#e53935'; c.beginPath(); c.moveTo(0, -22); c.lineTo(15, -17); c.lineTo(0, -12); c.closePath(); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
@@ -2232,7 +2264,7 @@ function abrirAjuda(){
   var g = pains[1].querySelector('.grade'); g.classList.add('passos'); g.insertAdjacentHTML('beforebegin', htmlDisp()); ligarAjuda(pains[1]);
   if (APP.aviso){ var av = document.createElement('div'); av.className = 'avisoMarca'; av.textContent = APP.aviso; document.querySelector('#telaTitulo .credito').insertAdjacentElement('afterend', av); }
   var leg = document.querySelector('#mapaTopo p');
-  leg.innerHTML = '<span style="color:#ff6b66">● destino</span> <span style="color:#6aa4ff">━ rota</span> <span style="color:#38d26b">▲ você</span> <span style="color:#7fa8ff">■ ônibus</span> <span>toque no mapa para ir até lá</span>';
+  leg.innerHTML = '<span style="color:#ff6b66">● destino</span> <span style="color:#6aa4ff">━ rota</span> <span style="color:#ff9800">━ sem faixa</span> <span style="color:#38d26b">▲ você</span> <span style="color:#7fa8ff">■ ônibus</span> <span>toque no mapa para ir até lá</span>';
 })();
 
 /* ---------- lista de destinos: por Ala, a pé ou de carro ---------- */
@@ -2384,7 +2416,7 @@ function montarDestinos(){
   G.push({ chave:'ruas', chip:'Ruas', titulo:'Ruas e avenidas', sub:'', itens:ruas });
   // pontos de chegada já encaixados (a pé e de carro)
   var bl = gpsBloqueios();
-  G.forEach(function(g){ g.itens.forEach(function(d){ var pe = gpsEncaixar(d.x, d.y, ACEITA_PE, 80, bl); d.pe = pe; d.carro = pe ? gpsPontoCarro(pe.x, pe.y, bl) : null; d.busca = semAcento(d.nome + ' ' + (d.alias || '') + ' ' + (/^ala/.test(g.chave) ? g.titulo + ' ' : '') + d.tipo); d.busca += ' ' + d.busca.replace(/\b0+(\d)/g, '$1'); }); });
+  G.forEach(function(g){ g.itens.forEach(function(d){ var pe = gpsEncaixar(d.x, d.y, ACEITA_PE, 80, bl); d.pe = pe; d.entradas = pe && pe.r > 2 ? gpsEntradas(d.x, d.y, bl) : null; d.carro = pe ? gpsPontoCarro(pe.x, pe.y, bl) : null; d.busca = semAcento(d.nome + ' ' + (d.alias || '') + ' ' + (/^ala/.test(g.chave) ? g.titulo + ' ' : '') + d.tipo); d.busca += ' ' + d.busca.replace(/\b0+(\d)/g, '$1'); }); });
   return (DESTINOS = G);
 }
 
@@ -2549,7 +2581,7 @@ function camposDestino(pronto){
 }
 function estimar(C, d){
   var r = { pe:null, carro:null };
-  if (d.pe){ var lp = gpsComprimento(C.pe.d, d.pe.x, d.pe.y); if (lp != null) r.pe = { L:lp, s:lp / VEL.pe }; }
+  if (d.pe){ var ap = d.entradas ? gpsMelhorEntrada(C.pe.d, d.entradas) || d.pe : d.pe, lp = gpsComprimento(C.pe.d, ap.x, ap.y); if (lp != null) r.pe = { L:lp, s:lp / VEL.pe }; }
   if (C.car && d.carro){ var lc = gpsComprimento(C.car.d, d.carro.x, d.carro.y); if (lc != null){ var resto = d.pe ? dist(d.carro.x, d.carro.y, d.pe.x, d.pe.y) * 1.3 : 0; r.carro = { L:lc + resto, s:lc / VEL.carro + resto / VEL.pe + 15 }; } }
   return r;
 }
@@ -2581,9 +2613,18 @@ function abrirDestinos(filtroIni, op){
     var fn = semAcento($('dBusca').value).replace(/[·,.;:()]/g, ' ').trim(), partes = (fn ? fn.split(/\s+/) : []).map(function(p){ return /^\d/.test(p) ? new RegExp('(^|\\D)' + p.replace(/[^\w]/g, '').replace(/^0+(?=\d)/, '') + '(\\D|$)') : p; }), h = '';
     lista = [];
     var grupos = (!fn && chip === 'tudo' && RECENTES.length) ? [{ chave:'recentes', titulo:'🕘 Recentes', sub:'', itens:itensRecentes() }].concat(G) : G;
+    // com busca: quem tem a palavra no próprio nome vem primeiro (grupo e item)
+    function sz(t){ return t.replace(/\s+/g, ' ').trim().replace(/(^|\D)0+(?=\d)/g, '$1'); }
+    var fz = sz(fn);
+    function noNome(d){ var nn = ' ' + sz(semAcento(d.nome).replace(/[·,.;:()]/g, ' ')) + ' '; if (!partes.every(function(p){ return typeof p === 'string' ? nn.indexOf(p) >= 0 : p.test(nn); })) return 0;
+      var z = sz(nn); return z === fz ? 3 : z.indexOf(fz) === 0 ? 2 : 1; } // nome igual > começa com > contém
+    function casa(d){ return !(partes.length && d.dup) && partes.every(function(p){ return typeof p === 'string' ? d.busca.indexOf(p) >= 0 : p.test(d.busca); }); }
+    if (partes.length){ var nota = function(g){ return g.itens.reduce(function(m, d){ return casa(d) ? Math.max(m, noNome(d)) : m; }, 0); };
+      grupos = grupos.map(function(g, i){ return { g:g, n:nota(g), i:i }; }).sort(function(a, b){ return b.n - a.n || a.i - b.i; }).map(function(o){ return o.g; }); }
     grupos.forEach(function(g){
       if (chip !== 'tudo' && chip !== g.chave) return;
-      var itens = g.itens.filter(function(d){ return !(partes.length && d.dup) && partes.every(function(p){ return typeof p === 'string' ? d.busca.indexOf(p) >= 0 : p.test(d.busca); }); }); if (!itens.length) return;
+      var itens = g.itens.filter(casa); if (!itens.length) return;
+      if (partes.length) itens = itens.map(function(d, i){ return { d:d, n:noNome(d), i:i }; }).sort(function(a, b){ return b.n - a.n || a.i - b.i; }).map(function(o){ return o.d; });
       h += '<div class="grupo"><h4>' + esc(g.titulo) + (g.sub ? ' <span>' + esc(g.sub) + '</span>' : '') + '</h4>';
       itens.forEach(function(d){
         var k = lista.push(d) - 1, e = C ? estimar(C, d) : null; d.est = e;
@@ -2679,6 +2720,7 @@ function rotuloEm(x, y){
   if (algum(WALKS, x, y)) return { k:'calcada', n:'faixa verde' };
   var v = naVia(x, y); if (v && v.nome) return { k:'rua', n:v.nome };
   var s = setorEm(x, y); if (s && s.poly) return { k:'patio', n:s.nome };
+  var vb = naVia(x, y, 5); if (vb && vb.nome) return { k:'beira', n:vb.nome }; // sem faixa verde, ao lado da rua
   return { k:'livre', n:'' };
 }
 function calcularManobras(r, destino){
@@ -2690,7 +2732,7 @@ function calcularManobras(r, destino){
   var lab = []; for (i = 0; i < n; i++) lab.push(rotuloEm(P[i][0], P[i][1]));
   var man = [], cand = [], W0 = 10, ultC = null;
   function rotuloAntes(s0){ for (var k = idx(s0); k >= 0 && acc[k] > s0 - 16; k--){ var lb = lab[k]; if (lb.k !== 'livre' && lb.k !== 'cruz') return lb; } return null; }
-  function rotuloDepois(s0, k0){ for (var k = k0; k < n && acc[k] < s0 + 18; k++){ if (acc[k] < s0 + 3) continue; var lb = lab[k]; if (lb.k === 'rua' || lb.k === 'calcada' || lb.k === 'patio' || lb.k === 'predio') return lb; } return null; }
+  function rotuloDepois(s0, k0){ for (var k = k0; k < n && acc[k] < s0 + 18; k++){ if (acc[k] < s0 + 3) continue; var lb = lab[k]; if (lb.k === 'rua' || lb.k === 'calcada' || lb.k === 'patio' || lb.k === 'predio' || lb.k === 'beira') return lb; } return null; }
   // curvas: mudança de rumo comparando 10 m antes e 10 m depois
   for (i = 1; i < n - 1; i++){ var s = acc[i]; if (s < 3 || s > L - 3) continue;
     var d = angDif(rumo(Math.max(0, s - W0), s), rumo(s, Math.min(L, s + W0))); if (Math.abs(d) > 0.5) cand.push({ i:i, s:s, d:d }); }
@@ -2721,7 +2763,7 @@ function textoManobra(m){
   var a = Math.abs(m.ang), lado = m.ang > 0 ? 'direita' : 'esquerda', base;
   if (a > 2.5) base = 'Faça o retorno'; else if (a > 1.1) base = 'Vire à ' + lado; else base = 'Siga levemente à ' + lado;
   var onde = '';
-  if (m.alvo){ if (m.alvo.k === 'rua' || m.alvo.k === 'patio') onde = ' ' + art(m.alvo.n, 'na', 'no') + ' ' + m.alvo.n; else if (m.alvo.k === 'calcada') onde = ' pela faixa verde'; else if (m.alvo.k === 'predio') onde = ' para ' + art(m.alvo.n, 'a', 'o') + ' ' + m.alvo.n; }
+  if (m.alvo){ if (m.alvo.k === 'rua' || m.alvo.k === 'patio') onde = ' ' + art(m.alvo.n, 'na', 'no') + ' ' + m.alvo.n; else if (m.alvo.k === 'calcada') onde = ' pela faixa verde'; else if (m.alvo.k === 'beira') onde = ' pela lateral ' + art(m.alvo.n, 'da', 'do') + ' ' + m.alvo.n; else if (m.alvo.k === 'predio') onde = ' para ' + art(m.alvo.n, 'a', 'o') + ' ' + m.alvo.n; }
   return { t:base + onde, f:base + onde + '.', rot:a > 2.5 ? Math.PI : (a > 1.1 ? Math.sign(m.ang) * Math.PI / 2 : Math.sign(m.ang) * Math.PI / 4), icone:a > 2.5 ? 'retorno' : 'seta' };
 }
 function art(n, fem, masc){ return /^(Rua|Avenida|Ala|Portaria|Subesta|Oficina|Caixa|Prova|Faixa|Faurecia|Garagem)/i.test(n) ? fem : masc; } /* Posto, SENAI, Ambulatório: masculino */
@@ -2752,6 +2794,11 @@ function navLivre(){
   if ((T - (NAV.deT || -9) > 0.5 || NAV.deTxt !== $('navTxt').textContent)){ NAV.deT = T; NAV.deTxt = de; $('navTxt').textContent = de; }
 }
 // rua principal da rota ("via Rua 3")
+function semFaixaEm(x, y){ if (!GPS.terr) return false; var c = gpsCelula(x, y), t = GPS.terr[c.j * GPS.GW + c.i]; return t === 3 || t === 5 || t === 6; } // a pé fora da faixa verde, travessia e prédio
+function trechoSemFaixa(r){ // metros (do mapa) a pé fora da faixa verde e da travessia
+  var L = 0, sem = 0; for (var i = 1; i < r.pts.length; i++){ var p = r.pts[i], l = Math.hypot(p[0] - r.pts[i - 1][0], p[1] - r.pts[i - 1][1]); L += l; if (semFaixaEm(p[0], p[1])) sem += l; }
+  return { L:L, sem:sem };
+}
 function viaPrincipal(r, pe){
   var soma = {}, melhor = '', bm = 0;
   for (var i = 1; i < r.pts.length; i++){ var p = r.pts[i], l = Math.hypot(p[0] - r.pts[i - 1][0], p[1] - r.pts[i - 1][1]), lb = rotuloEm(p[0], p[1]), n = '';
@@ -2774,7 +2821,8 @@ function atualizarPrevia(w, r, pronta, Ltot, seg){
   else if (!pronta) h = 'Calculando a rota…';
   else { var ch = r === NAV.pvRota ? NAV.pvChave : null;
     if (!ch){ var via = viaPrincipal(r, !emCarro), cz = NAV.man.filter(function(q){ return q.tipo === 'cruz'; }).length, A = GPS.alvo, resto = A && A.trecho === 'carro' ? dist(A.x, A.y, w.x, w.y) * 1.3 : 0;
-      ch = !emCarro ? 'Pela faixa verde' + (via ? ', ao lado da <b>' + esc(via) + '</b>' : '') + ' · ' + (cz ? '<b>' + cz + ' travessia' + (cz > 1 ? 's' : '') + '</b> na faixa zebrada' : 'sem atravessar ruas')
+      var sf = !emCarro ? trechoSemFaixa(r) : null, semTxt = sf && sf.sem * ESCALA > 30 ? (sf.sem > sf.L * 0.6 ? 'Pela lateral das ruas, quase sem faixa verde (em laranja)' : 'Pela faixa verde, com <b>' + fmtDist(sf.sem) + ' sem faixa</b> (em laranja: ande pela lateral)') : '';
+      ch = !emCarro ? (semTxt || 'Pela faixa verde' + (via ? ', ao lado da <b>' + esc(via) + '</b>' : '')) + ' · ' + (cz ? '<b>' + cz + ' travessia' + (cz > 1 ? 's' : '') + '</b> na faixa zebrada' : 'sem atravessar ruas')
         : 'Pelas ruas internas' + (via ? ', via <b>' + esc(via) + '</b>' : '') + ' · limite <b>20 km/h</b>' + (resto ? ' · estacione e caminhe ~' + fmtDist(resto) : '');
       NAV.pvRota = r; NAV.pvChave = ch; }
     h = ch + '. Chegada às <b>' + horaChegada(seg) + '</b>.'; }
@@ -2796,7 +2844,8 @@ function alertasNav(r, pe){
     if (kmh > lim + 1.5) al = { ic:'⏱', tit:'Acima do limite: ' + Math.round(kmh) + ' km/h', txt:'O limite aqui é ' + lim + ' km/h', perigo:true, voz:'Reduza a velocidade. O limite é ' + lim + ' quilômetros por hora.', ch:'vel', rep:12 };
     var pd = Math.abs(v.vel) > 0.4 ? pedestreAFrente(v, 16) : null;
     if (pd) al = { ic:'🚶', tit:'Pedestre à frente · ' + fmtDist(pd.d), txt:'Pare e dê a preferência', perigo:true, voz:'Cuidado: pedestre à frente.', ch:'ped', rep:8 };
-  } else { var vc = veiculoPerto(9);
+  } else { var vc = veiculoPerto(9), aqui = r ? rotuloEm(JOG.x, JOG.y).k : '';
+    if (aqui === 'beira' || aqui === 'livre' || aqui === 'rua') al = { ic:'⚠', tit:'Trecho sem faixa verde', txt:'Ande pela lateral, de frente para os veículos', voz:'Trecho sem faixa verde. Ande pela lateral, atento aos veículos.', ch:'semfaixa', rep:120 };
     if (vc) al = { ic:vc.v.tipo === 'empilhadeira' ? '🏗' : '🚗', tit:(vc.v.tipo === 'empilhadeira' ? 'Empilhadeira' : 'Veículo') + ' a ' + fmtDist(vc.d), txt:'Fique na faixa verde e espere passar', perigo:true, voz:'Cuidado: ' + (vc.v.tipo === 'empilhadeira' ? 'empilhadeira' : 'veículo') + ' próximo.', ch:'veic', rep:10 }; }
   var el = $('navAlerta');
   if (al){ NAV.alertaAte = T + 1.2;
@@ -2940,7 +2989,7 @@ gpsDesenhar = function(c, vb){
     if (pe){ var esp = Math.max(1.6, 12 * k), raio = Math.max(0.38, 3.2 * k), acc = 0, prox = esp * 0.6;
       c.fillStyle = '#2f7bff'; c.strokeStyle = '#fff'; c.lineWidth = Math.max(0.1, 1.3 * k);
       for (i = 1; i < r.pts.length; i++){ var a = r.pts[i - 1], b = r.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        while (l && prox <= acc + l){ var t = (prox - acc) / l, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; if (x > vb.x - 2 && x < vb.x2 + 2 && y > vb.y - 2 && y < vb.y2 + 2){ c.beginPath(); c.arc(x, y, raio, 0, 7); c.fill(); c.stroke(); } prox += esp; }
+        while (l && prox <= acc + l){ var t = (prox - acc) / l, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; if (x > vb.x - 2 && x < vb.x2 + 2 && y > vb.y - 2 && y < vb.y2 + 2){ c.fillStyle = semFaixaEm(x, y) ? '#ff9800' : '#2f7bff'; c.beginPath(); c.arc(x, y, raio, 0, 7); c.fill(); c.stroke(); } prox += esp; }
         acc += l; } }
     else { gpsTraco(c, r.pts); c.strokeStyle = 'rgba(8,38,105,.92)'; c.lineWidth = Math.max(1.8, 12 * k); c.stroke(); c.strokeStyle = '#3d8bff'; c.lineWidth = Math.max(1.2, 8 * k); c.stroke(); }
     if (A.trecho === 'carro' && w){ c.setLineDash([Math.max(0.5, 3 * k), Math.max(0.9, 6 * k)]); c.strokeStyle = 'rgba(140,185,255,.95)'; c.lineWidth = Math.max(0.4, 3.2 * k); c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(w.x, w.y); c.stroke(); c.setLineDash([]); }
@@ -3266,7 +3315,7 @@ function telaParaMundo(sx, sy){
 }
 function custoPe(evitar){ // custo de cada célula para quem anda (0 = não passa); evitar = veículos parados no caminho
   gpsTerreno(); var t = GPS.terr, tab = GPS_CUSTO.pe, bl = gpsBloqueios(), N = t.length, c = new Float32Array(N), W = GPS.GW, g = GPS.GS;
-  for (var k = 0; k < N; k++) c[k] = (t[k] === 0 || bl[k]) ? 0 : tab[t[k]];
+  for (var k = 0; k < N; k++) c[k] = (t[k] === 0 || bl[k]) ? 0 : GPS.beira[k] ? BEIRA_PE : tab[t[k]];
   (evitar || []).forEach(function(v){ var R = v.r + 0.9, i0 = Math.max(0, Math.floor((v.x - R) / g)), i1 = Math.min(W - 1, Math.floor((v.x + R) / g)), j0 = Math.max(0, Math.floor((v.y - R) / g)), j1 = Math.min(GPS.GH - 1, Math.floor((v.y + R) / g));
     for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) if (Math.hypot(i * g + g / 2 - v.x, j * g + g / 2 - v.y) < R) c[j * W + i] = 0; });
   return c;
@@ -3463,7 +3512,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '91276831dd88';
+var VERSAO = '873de5ef84e8';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0, mexeu = false;
