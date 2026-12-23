@@ -1296,11 +1296,12 @@ function desenhar(){
   if (cv.width !== Math.round(VW * DPR) || cv.height !== Math.round(VH * DPR)){ cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); }
   var base = Math.max(11, Math.min(VW / 26, VH / 24, 22)), z = 1;
   if (JOG.veh) z = JOG.veh.tipo === 'carro' ? 0.62 : JOG.veh.tipo === 'carrinho' ? 0.72 : 0.88;
-  var alvoX, alvoY, suave = 0.12, cc = (!INTRO && CAM.ctrl) ? CAM.ctrl(base) : null, rotA = 0, axA = 0.5, ayA = 0.5, sz = 0.05, sr = 0.08;
+  var alvoX, alvoY, suave = 0.12, cc = (!INTRO && CAM.ctrl) ? CAM.ctrl(base) : null, rotA = INTRO ? 0 : rotNorte(), axA = 0.5, ayA = 0.5, sz = 0.05, sr = 0.08;
   if (INTRO){ var tq = polyPonto(TOUR, (T * 7) % TOUR_L); alvoX = tq.x; alvoY = tq.y; z = 0.78; suave = 0.03; }
   else if (cc){ alvoX = cc.x; alvoY = cc.y; z = cc.z; rotA = cc.rot || 0; axA = cc.ax || 0.5; ayA = cc.ay || 0.5; suave = cc.suave || 0.12; sz = cc.sz || 0.05; sr = cc.sr || 0.08; }
   else { alvoX = JOG.veh ? JOG.veh.x + Math.cos(JOG.veh.ang) * JOG.veh.vel * 0.6 : JOG.x; alvoY = JOG.veh ? JOG.veh.y + Math.sin(JOG.veh.ang) * JOG.veh.vel * 0.6 : JOG.y; }
-  CAM.z += (z - CAM.z) * sz;
+  if (!INTRO) z *= ZOOM.u; // zoom com dois dedos
+  CAM.z += (z - CAM.z) * (ZOOM.solto ? sz : 0.35);
   CAM.x += (alvoX - CAM.x) * suave; CAM.y += (alvoY - CAM.y) * suave;
   CAM.rot += angDif(CAM.rot, rotA) * sr; if (Math.abs(CAM.rot) < 0.002 && !rotA) CAM.rot = 0; else CAM.rot = Math.atan2(Math.sin(CAM.rot), Math.cos(CAM.rot));
   CAM.ax += (axA - CAM.ax) * 0.08; CAM.ay += (ayA - CAM.ay) * 0.08;
@@ -1412,7 +1413,7 @@ function desenharMini(){
   var W = mcv.width, esc = 1.8, px = JOG.x, py = JOG.y;
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.fillStyle = '#00112b'; mctx.fillRect(0, 0, W, W);
   mctx.save(); mctx.beginPath(); mctx.arc(W / 2, W / 2, W / 2, 0, 7); mctx.clip();
-  mctx.setTransform(esc, 0, 0, esc, W / 2 - px * esc, W / 2 - py * esc);
+  var Rm = rotNorte(); mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.translate(W / 2, W / 2); mctx.rotate(-Rm); mctx.scale(esc, esc); mctx.translate(-px, -py); // norte para cima, como o N do minimapa
   mctx.drawImage(MINI, 0, 0, MW, MH);
   gpsMini(mctx);
   if (!MIS) MISSOES.forEach(function(m){ mctx.fillStyle = DB.missoes[m.id] ? '#9aa3ad' : '#ffd23f'; mctx.beginPath(); mctx.arc(m.x, m.y, 4, 0, 7); mctx.fill(); });
@@ -1420,27 +1421,32 @@ function desenharMini(){
   VEIC.forEach(function(v){ if (v.ia){ mctx.fillStyle = '#8fb3ff'; mctx.fillRect(v.x - 1, v.y - 1, 2, 2); } });
   mctx.restore();
   mctx.setTransform(1, 0, 0, 1, 0, 0);
-  var ang = JOG.veh ? JOG.veh.ang : JOG.ang; mctx.save(); mctx.translate(W / 2, W / 2); mctx.rotate(ang); mctx.fillStyle = '#38d26b'; mctx.strokeStyle = '#000'; mctx.lineWidth = 2;
+  var ang = (JOG.veh ? JOG.veh.ang : JOG.ang) - Rm; mctx.save(); mctx.translate(W / 2, W / 2); mctx.rotate(ang); mctx.fillStyle = '#38d26b'; mctx.strokeStyle = '#000'; mctx.lineWidth = 2;
   mctx.beginPath(); mctx.moveTo(13, 0); mctx.lineTo(-8, -8); mctx.lineTo(-4, 0); mctx.lineTo(-8, 8); mctx.closePath(); mctx.stroke(); mctx.fill(); mctx.restore();
   mctx.fillStyle = '#fff'; mctx.font = '800 22px "Barlow Condensed", Arial'; mctx.textAlign = 'center'; mctx.fillText('N', W / 2, 26);
 }
 /* ---------- mapa grande: arrastar, pinça e roda do mouse ---------- */
+var ZOOM = { u:1, solto:true };
 var MAPA = null, MPX = 3, MV = { x:MW / 2, y:MH / 2, z:1 };
 function prepararMapa(){ if (MAPA) return; MAPA = document.createElement('canvas'); MAPA.width = Math.round(MW * MPX); MAPA.height = Math.round(MH * MPX); var c = MAPA.getContext('2d'); c.setTransform(MPX, 0, 0, MPX, 0, 0); desenharMundo(c, { x:0, y:0, x2:MW, y2:MH }, true); }
-function mapaFit(){ var c = $('mapaCv'); return Math.min(c.clientWidth / MW, c.clientHeight / MH) * 0.96; }
+// norte real para cima (como nos apps de mapa); sem calibração, o desenho como está
+function rotNorte(){ return typeof nortePlanta === 'function' ? nortePlanta() : 0; }
+function mapaTelaParaMundo(sx, sy){ var c = $('mapaCv'), R = rotNorte(), co = Math.cos(R), si = Math.sin(R), du = (sx - c.clientWidth / 2) / MV.z, dv = (sy - c.clientHeight / 2) / MV.z; return { x:MV.x + du * co - dv * si, y:MV.y + du * si + dv * co }; }
+function mapaFit(){ var c = $('mapaCv'), R = rotNorte(), co = Math.abs(Math.cos(R)), si = Math.abs(Math.sin(R)); return Math.min(c.clientWidth / (MW * co + MH * si), (c.clientHeight - 80) / (MW * si + MH * co)) * 0.94; }
 function mapaZoom(nz, sx, sy){ var c = $('mapaCv'), W = c.clientWidth, H = c.clientHeight; nz = Math.max(mapaFit() * 0.9, Math.min(12, nz));
   if (sx == null){ sx = W / 2; sy = H / 2; }
-  var wx = MV.x + (sx - W / 2) / MV.z, wy = MV.y + (sy - H / 2) / MV.z; MV.z = nz; MV.x = wx - (sx - W / 2) / nz; MV.y = wy - (sy - H / 2) / nz; }
+  var w = mapaTelaParaMundo(sx, sy), R = rotNorte(), co = Math.cos(R), si = Math.sin(R), du = (sx - W / 2) / nz, dv = (sy - H / 2) / nz; MV.z = nz; MV.x = w.x - (du * co - dv * si); MV.y = w.y - (du * si + dv * co); }
+function mapaArrastar(ex, ey){ var R = rotNorte(), co = Math.cos(R), si = Math.sin(R); MV.x -= (ex * co - ey * si) / MV.z; MV.y -= (ex * si + ey * co) / MV.z; }
 function desenharMapa(){
   var c = $('mapaCv'), W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
   if (c.width !== Math.round(W * DPR) || c.height !== Math.round(H * DPR)){ c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
   var x = c.getContext('2d'), z = MV.z;
-  var mx = W / 2 / z, my = H / 2 / z;
-  MV.x = MW * z > W ? Math.max(mx, Math.min(MW - mx, MV.x)) : MW / 2; MV.y = MH * z > H ? Math.max(my, Math.min(MH - my, MV.y)) : MH / 2;
-  var ox = W / 2 - MV.x * z, oy = H / 2 - MV.y * z;
+  var R = rotNorte(), co = Math.cos(R), si = Math.sin(R);
+  if (z <= mapaFit() * 1.02){ MV.x = MW / 2; MV.y = MH / 2; } else { MV.x = Math.max(0, Math.min(MW, MV.x)); MV.y = Math.max(0, Math.min(MH, MV.y)); }
   x.setTransform(DPR, 0, 0, DPR, 0, 0); x.fillStyle = '#00112b'; x.fillRect(0, 0, W, H);
-  x.imageSmoothingEnabled = true; x.drawImage(MAPA, ox, oy, MW * z, MH * z);
-  function P(wx, wy){ return [ox + wx * z, oy + wy * z]; }
+  x.save(); x.translate(W / 2, H / 2); x.rotate(-R); x.scale(z, z); x.translate(-MV.x, -MV.y); x.imageSmoothingEnabled = true; x.drawImage(MAPA, 0, 0, MW, MH); x.restore();
+  function P(wx, wy){ var dx = wx - MV.x, dy = wy - MV.y; return [W / 2 + (dx * co + dy * si) * z, H / 2 + (-dx * si + dy * co) * z]; }
+  function eixo(w, h){ var a = w >= h ? Math.atan2(-si, co) : Math.atan2(co, si); if (a > Math.PI / 2) a -= Math.PI; if (a <= -Math.PI / 2) a += Math.PI; return a; } // direção do lado comprido, sem ficar de cabeça para baixo
   gpsMapa(x, P, z);
   x.textAlign = 'center';
   PONTOS.forEach(function(p){ var q = P(p.x, p.y); x.fillStyle = '#5b8def'; rr(x, q[0] - 7, q[1] - 7, 14, 14, 3); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = '#fff'; x.font = '800 9px "Barlow Condensed", Arial'; x.fillText('BUS', q[0], q[1] + 3);
@@ -1450,12 +1456,12 @@ function desenharMapa(){
   // nomes legíveis por cima do mapa (tamanho de tela, conforme o zoom)
   x.textAlign = 'center'; x.lineJoin = 'round';
   function rot(t, px, py, tam, cor, ang){ x.save(); x.translate(px, py); if (ang) x.rotate(ang); x.font = '800 ' + tam + 'px "Barlow Condensed", Arial'; x.lineWidth = 3.5; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(t, 0, tam * 0.35); x.fillStyle = cor; x.fillText(t, 0, tam * 0.35); x.restore(); }
-  if (z > 1.7) ROADS.forEach(function(r){ if (!r.nome || r.w * r.h < 120) return; var vert = r.h > r.w, q = P(r.x + r.w / 2, r.y + r.h / 2); if (q[0] < -50 || q[1] < -50 || q[0] > W + 50 || q[1] > H + 50) return; rot(r.nome.toUpperCase(), q[0], q[1], 10, 'rgba(255,255,255,.8)', vert ? -Math.PI / 2 : 0); });
+  if (z > 1.7) ROADS.forEach(function(r){ if (!r.nome || r.w * r.h < 120) return; var q = P(r.x + r.w / 2, r.y + r.h / 2); if (q[0] < -50 || q[1] < -50 || q[0] > W + 50 || q[1] > H + 50) return; rot(r.nome.toUpperCase(), q[0], q[1], 10, 'rgba(255,255,255,.8)', eixo(r.w, r.h)); });
   PATIOS.forEach(function(p){ var b = caixa(p.pts), q = P(b.x + b.w / 2, b.y + b.h / 2), grande = !p.pessoal; if (!grande && z < 1.7) return; rot((grande ? p.nome : p.nome.replace('Estacionamento', 'Estac.')).toUpperCase(), q[0], q[1], grande ? Math.max(12, Math.min(22, b.w * z / 6)) : 10, grande ? '#ffe9a8' : '#cfd6e6'); });
   PREDIOS.forEach(function(p){ var larg = Math.max(p.w, p.h) * z; if (larg < 26 || !p.nome) return; var q = P(p.x + p.w / 2, p.y + p.h / 2), nome = (p.curto || p.nome).split(' · ')[0].toUpperCase(), tam = Math.max(9, Math.min(18, larg / 5.5));
-    x.font = '800 ' + tam + 'px "Barlow Condensed", Arial'; var tw = x.measureText(nome).width, vert = p.h > p.w * 1.6 && p.w * z < tw + 8, cabe = (vert ? p.h : p.w) * z - 6;
+    x.font = '800 ' + tam + 'px "Barlow Condensed", Arial'; var tw = x.measureText(nome).width, comprido = Math.max(p.w, p.h) > Math.min(p.w, p.h) * 1.6, cabe = (comprido ? Math.max(p.w, p.h) : Math.min(p.w, p.h) * 1.15) * z - 6;
     if (tw > cabe) tam = Math.max(8, tam * cabe / tw); /* nome não passa da borda do prédio */
-    rot(nome, q[0], q[1], tam, '#ffffff', vert ? -Math.PI / 2 : 0); });
+    rot(nome, q[0], q[1], tam, '#ffffff', comprido ? eixo(p.w, p.h) : 0); });
   PINOS.forEach(function(p){ var q = P(p.x, p.y); pino(x, q[0], q[1], p.cor, 7); });
   var pul = 0.5 + 0.5 * Math.sin(T * 4 + performance.now() / 300);
   MISSOES.forEach(function(m){ var q = P(m.x, m.y), feito = DB.missoes[m.id]; x.fillStyle = feito ? '#9aa3ad' : '#ffd23f';
@@ -1463,7 +1469,7 @@ function desenharMapa(){
     x.beginPath(); x.arc(q[0], q[1], 11, 0, 7); x.fill(); x.strokeStyle = '#111'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#111'; x.font = '400 13px "Anton", Arial'; x.fillText(feito ? '✔' : m.letra, q[0], q[1] + 5);
     if (z > 1.4){ x.font = '700 12px "Barlow Condensed", Arial'; x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.8)'; x.lineWidth = 3; x.strokeText(m.nome, q[0], q[1] - 16); x.fillText(m.nome, q[0], q[1] - 16); } });
   var a = alvoAtual(); if (a){ var qa = P(a.x, a.y); x.fillStyle = '#00b0f0'; x.beginPath(); x.arc(qa[0], qa[1], 9 + pul * 3, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); }
-  var qj = P(JOG.x, JOG.y), ang = JOG.veh ? JOG.veh.ang : JOG.ang; x.save(); x.translate(qj[0], qj[1]); x.rotate(ang); x.fillStyle = '#38d26b'; x.strokeStyle = '#000'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(13, 0); x.lineTo(-8, -8); x.lineTo(-4, 0); x.lineTo(-8, 8); x.closePath(); x.stroke(); x.fill(); x.restore();
+  var qj = P(JOG.x, JOG.y), ang = (JOG.veh ? JOG.veh.ang : JOG.ang) - R; x.save(); x.translate(qj[0], qj[1]); x.rotate(ang); x.fillStyle = '#38d26b'; x.strokeStyle = '#000'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(13, 0); x.lineTo(-8, -8); x.lineTo(-4, 0); x.lineTo(-8, 8); x.closePath(); x.stroke(); x.fill(); x.restore();
 }
 function alternarMapa(){
   var el = $('mapaG');
@@ -1481,7 +1487,7 @@ function alternarMapa(){
   c.addEventListener('pointermove', function(e){ var p = pts[e.pointerId]; if (!p) return; var l = lista();
     if (l.length >= 2){ var a = l[0], b = l[1], d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY; var d1 = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y);
       var r = c.getBoundingClientRect(), mx = (l[0].x + l[1].x) / 2 - r.left, my = (l[0].y + l[1].y) / 2 - r.top; if (d0 > 0) mapaZoom(MV.z * d1 / d0, mx, my); }
-    else { MV.x -= (e.clientX - p.x) / MV.z; MV.y -= (e.clientY - p.y) / MV.z; p.x = e.clientX; p.y = e.clientY; }
+    else { mapaArrastar(e.clientX - p.x, e.clientY - p.y); p.x = e.clientX; p.y = e.clientY; }
     desenharMapa(); });
   function solta(e){ delete pts[e.pointerId]; }
   c.addEventListener('pointerup', solta); c.addEventListener('pointercancel', solta);
@@ -1765,7 +1771,7 @@ var MAPA_PICK = null;
   c.addEventListener('pointerdown', function(e){ ini[e.pointerId] = { x:e.clientX, y:e.clientY, t:performance.now(), mov:false }; n++; if (n > 1) for (var k in ini) ini[k].mov = true; });
   c.addEventListener('pointermove', function(e){ var p = ini[e.pointerId]; if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8) p.mov = true; });
   function fim(e){ var p = ini[e.pointerId]; delete ini[e.pointerId]; n = Math.max(0, n - 1); if (!p || p.mov || e.type === 'pointercancel' || performance.now() - p.t > 600) return;
-    var r = c.getBoundingClientRect(), W = c.clientWidth, H = c.clientHeight, wx = MV.x + (e.clientX - r.left - W / 2) / MV.z, wy = MV.y + (e.clientY - r.top - H / 2) / MV.z;
+    var r = c.getBoundingClientRect(), W = c.clientWidth, H = c.clientHeight, wm = mapaTelaParaMundo(e.clientX - r.left, e.clientY - r.top), wx = wm.x, wy = wm.y;
     if (wx < 0 || wy < 0 || wx > MW || wy > MH) return;
     if (typeof MAPA_PICK === 'function'){ var cb = MAPA_PICK; MAPA_PICK = null; cb(wx, wy); return; } // modo "toque onde você está"
     marcarDestino(wx, wy); desenharMapa(); }
@@ -2160,6 +2166,7 @@ function htmlComoUsar(dev){
     '<div><b>Siga o GPS</b>O painel azul mostra a próxima curva e quantos metros faltam. A voz avisa as curvas (🔊 liga e desliga). Saiu da rota? Ele refaz o caminho.</div>' +
     (cel ? '<div><b>Ande tocando no mapa</b>Toque em qualquer ponto: o boneco vai sozinho até lá pelas faixas verdes e travessias. Para andar à mão, arraste o <b>controle redondo</b> no canto: de leve anda devagar, até a borda anda rápido.</div>'
          : '<div><b>Ande clicando no mapa</b>Clique em qualquer ponto: o boneco vai sozinho até lá pelas faixas verdes e travessias. Para andar à mão, use as setas ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> (<kbd>Shift</kbd> apressa o passo).</div>') +
+    '<div><b>Zoom e direção</b>' + (cel ? 'Junte ou afaste <b>dois dedos</b> no mapa para afastar ou aproximar' : 'Use a <b>rodinha do mouse</b> no mapa para afastar ou aproximar') + ' (◎ volta ao normal). O mapa fica com o <b>norte para cima</b>, como nos apps de mapa; na rota, ele gira na direção do caminho (🧭 troca).</div>' +
     '<div><b>Mapa grande</b>' + (cel ? 'Botão 🗺️: arraste com um dedo, aproxime com dois (pinça) e toque num ponto para ir até lá.' : 'Botão 🗺️ ou <kbd>M</kbd>: arraste com o mouse, use a rodinha para aproximar e clique num ponto para ir até lá.') + '</div>' +
     '<div><b>Rota segura</b>A pé: faixa verde e travessia só na faixa zebrada. Veículos: 20 km/h, fora das faixas verdes e da produção.</div>' +
     (cel ? '<div class="extra"><b>📍 GPS do celular</b>Deixe a <b>Localização</b> do celular ligada. Ao ar livre a precisão é de uns 5 a 10 m; dentro dos prédios o sinal pode sumir: aí, ande tocando no mapa.</div>' +
@@ -2506,6 +2513,7 @@ function origemGps(depois){
   if (!(LOC.fix && Date.now() - LOC.fix.t < 15000)) legenda('📍 Procurando seu sinal de GPS…', '', 4000);
 }
 function abrirPrevia(d, modo, jaMarcado){
+  ZOOM.u = 1;
   if (!M.hidden) fechar();
   if (!$('mapaG').hidden) alternarMapa();
   if (NAVC.modo === 'previa') restaurarOrigem(); else NAVC.origem = { x:JOG.x, y:JOG.y, veh:JOG.veh };
@@ -2534,7 +2542,7 @@ function restaurarOrigem(){
 }
 function fecharPrevia(){ $('previa').classList.add('esc'); document.body.classList.remove('previa'); }
 function cancelarPrevia(){ fecharPrevia(); GPS.way = null; restaurarOrigem(); NAVC.modo = 'livre'; NAVC.origem = null; PAUSA = false; TEC = {}; }
-function iniciarNav(){
+function iniciarNav(){ ZOOM.u = 1;
   var w = GPS.way; if (!w || $('pvIniciar').disabled) return;
   fecharPrevia(); NAVC.modo = 'segue'; NAVC.origem = null; PAUSA = false; TEC = {};
   NAV.ditos = []; NAV.ini = true; NAV.prevL = null; NAV.estac = null; NAV.rumo = null; NAV.alertaVoz = {}; NAV.trilha.length = 0;
@@ -2931,18 +2939,19 @@ function navPasso(){
 CAM.ctrl = function(base){
   var w = GPS.way; if (!w || NAVC.modo === 'livre') return null;
   if (NAVC.modo === 'previa' || NAVC.modo === 'geral'){
-    var r = GPS.rota, pts = (r ? r.pts : []).concat([[JOG.x, JOG.y], [w.x, w.y]]), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    pts.forEach(function(p){ x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+    var r = GPS.rota, pts = (r ? r.pts : []).concat([[JOG.x, JOG.y], [w.x, w.y]]), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, R = rotNorte(), co = Math.cos(R), si = Math.sin(R);
+    pts.forEach(function(p){ var u = p[0] * co + p[1] * si, v = -p[0] * si + p[1] * co; x0 = Math.min(x0, u); y0 = Math.min(y0, v); x1 = Math.max(x1, u); y1 = Math.max(y1, v); }); // caixa já com o norte para cima
     var ar = { l:0, t:0, r:VW, b:VH };
     if (NAVC.modo === 'previa'){ var pr = $('previa').getBoundingClientRect(); if (pr.width && pr.height > VH * 0.6 && pr.width < VW * 0.6) ar.l = pr.right; else if (pr.height) ar.b = pr.top; }
     else { var nb = $('nav').getBoundingClientRect(), eb = $('navEta').getBoundingClientRect(); if (nb.width < VW * 0.6 && VH < 520) ar.l = nb.right; else ar.t = nb.bottom; if (eb.height) ar.b = eb.top; }
     var aw = Math.max(80, ar.r - ar.l - (VW < 700 ? 44 : 150)), ah = Math.max(80, ar.b - ar.t - 110), sc = Math.min(aw / Math.max(20, x1 - x0), ah / Math.max(20, y1 - y0));
-    return { x:(x0 + x1) / 2, y:(y0 + y1) / 2 - 18 / sc, z:Math.max(0.025, Math.min(1.2, sc / base)), rot:0, ax:(ar.l + ar.r) / 2 / VW, ay:(ar.t + ar.b) / 2 / VH, suave:0.16, sz:0.14, sr:0.1 };
+    var uc = (x0 + x1) / 2, vc = (y0 + y1) / 2 - 18 / sc;
+    return { x:uc * co - vc * si, y:uc * si + vc * co, z:Math.max(0.025, Math.min(1.2, sc / base)), rot:R, ax:(ar.l + ar.r) / 2 / VW, ay:(ar.t + ar.b) / 2 / VH, suave:0.16, sz:0.14, sr:0.1 };
   }
   var v = JOG.veh, z = !v ? 1.05 : v.tipo === 'carro' ? 0.6 : v.tipo === 'carrinho' ? 0.72 : 0.88;
   if (v){ z -= Math.min(0.12, Math.abs(v.vel) * 0.012); var mp = NAV.prox; if (mp && mp.tipo === 'curva' && mp.s < 35) z += 0.1; }
   var norte = NAVC.norte || NAV.rumo == null;
-  return { x:JOG.x, y:JOG.y, z:z, rot:norte ? 0 : NAV.rumo + Math.PI / 2, ax:0.5, ay:norte ? 0.5 : (VH > VW ? (TOQUE ? 0.58 : 0.66) : 0.63), suave:0.2, sz:0.04, sr:0.07 };
+  return { x:JOG.x, y:JOG.y, z:z, rot:norte ? rotNorte() : NAV.rumo + Math.PI / 2, ax:0.5, ay:norte ? 0.5 : (VH > VW ? (TOQUE ? 0.58 : 0.66) : 0.63), suave:0.2, sz:0.04, sr:0.07 };
 };
 
 /* ---------- desenho da rota no estilo GPS ---------- */
@@ -3241,6 +3250,7 @@ function locModal(msg){
 }
 $('btLocal').classList.remove('esc');
 $('btLocal').onclick = function(){
+  ZOOM.u = 1;
   if (LOC.negado && !locNoIframe()){ LOC.erro = ''; LOC.negado = false; LOC.sinalAjuda = false; if (locLigar(true)) legenda('📍 Procurando seu sinal de GPS…', '', 2600); else locAjuda('negado'); return; }
   if (!LOC.cal || LOC.erro){ locModal(); return; }
   if (LOC.on && LOC.segue){ locModal(); return; }
@@ -3430,10 +3440,20 @@ function autoDesenhar(c, k){
   c.beginPath(); c.arc(a.x, a.y, Math.max(0.8, (7 + p * 5) * k), 0, 7); c.stroke(); c.fillStyle = '#7cc8ff'; c.beginPath(); c.arc(a.x, a.y, Math.max(0.35, 3 * k), 0, 7); c.fill();
   c.restore();
 }
-(function(){ // toque/clique curto no mapa (sem arrastar) = ir até lá
-  var ini = null;
-  cv.addEventListener('pointerdown', function(e){ ini = { x:e.clientX, y:e.clientY, t:performance.now(), id:e.pointerId }; });
-  cv.addEventListener('pointerup', function(e){
+function zoomUsuario(u){ ZOOM.u = Math.max(0.12, Math.min(3, u)); }
+(function(){ // toque/clique curto no mapa (sem arrastar) = ir até lá · dois dedos = aproximar/afastar
+  var ini = null, dedos = {}, pin = null;
+  function lista(){ return Object.keys(dedos).map(function(k){ return dedos[k]; }); }
+  function sep(){ var l = lista(); return Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y); }
+  cv.addEventListener('pointerdown', function(e){ dedos[e.pointerId] = { x:e.clientX, y:e.clientY };
+    if (lista().length >= 2){ ini = null; pin = { d:sep(), u:ZOOM.u }; ZOOM.solto = false; if (AUTO) pararAuto(); return; }
+    ini = { x:e.clientX, y:e.clientY, t:performance.now(), id:e.pointerId }; });
+  cv.addEventListener('pointermove', function(e){ var p = dedos[e.pointerId]; if (!p) return; p.x = e.clientX; p.y = e.clientY;
+    if (pin && lista().length >= 2 && pin.d > 10) zoomUsuario(pin.u * sep() / pin.d); });
+  function fim(e){ delete dedos[e.pointerId]; if (pin && lista().length < 2){ pin = null; ZOOM.solto = true; } }
+  cv.addEventListener('pointercancel', function(e){ fim(e); ini = null; });
+  cv.addEventListener('wheel', function(e){ e.preventDefault(); zoomUsuario(ZOOM.u * Math.pow(1.0015, -e.deltaY)); }, { passive:false });
+  cv.addEventListener('pointerup', function(e){ fim(e);
     var a = ini; ini = null; if (!a || a.id !== e.pointerId) return;
     if (Math.hypot(e.clientX - a.x, e.clientY - a.y) > 12 || performance.now() - a.t > 600) return;
     if (INTRO || PAUSA || !M.hidden || !$('mapaG').hidden || NAVC.modo === 'previa' || (typeof GUIA !== 'undefined' && GUIA)) return;
@@ -3512,7 +3532,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '873de5ef84e8';
+var VERSAO = 'a6dd3ea48ec8';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0, mexeu = false;

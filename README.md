@@ -10,6 +10,7 @@ Ferramenta de apoio à Segurança do Trabalho. Não é um canal oficial da Volks
 - **Na primeira vez**, um tour rápido mostra cada botão (dá para repetir pelo menu ☰ › Como usar › ▶ Tour guiado).
 - **Andar:** toque (no celular) ou clique (no computador) em qualquer ponto do mapa e o boneco vai sozinho até lá pelas faixas verdes e travessias zebradas. Se um veículo estiver no caminho, ele espera passar.
 - **Rotas a pé:** seguem as faixas verdes e as travessias zebradas e não cortam caminho por dentro dos galpões. Onde não há faixa verde, a rota vai pela lateral da rua e aparece em laranja, com aviso na tela. Para prédios sem entrada marcada, a rota leva ao lado do prédio mais perto de você.
+- **Direção e zoom:** o mapa fica com o norte real para cima, como nos apps de mapa, e durante a rota gira na direção do caminho (botão 🧭 troca). Para afastar ou aproximar, junte ou afaste dois dedos no mapa (no computador, use a rodinha do mouse). O botão ◎ volta ao zoom normal.
 - **Andar à mão:** no celular, arraste o controle redondo (de leve anda devagar, até a borda anda rápido); no computador, setas ou W A S D (Shift apressa).
 - **🏭 Conhecendo a planta** (na tela inicial e no menu ☰): o que tem em cada Ala, por andar, e os telefones úteis. Tudo também aparece na 🔍 busca (ex.: *restaurante*, *bombeiro*, *casa de máquinas*).
 - A ajuda (**Como usar o mapa**) tem as abas **📱 No celular** e **💻 No computador** e já abre na certa para o aparelho.
