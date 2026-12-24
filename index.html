@@ -2691,7 +2691,7 @@ $('pvPara').onclick = function(){ cancelarPrevia(); abrirDestinos(); };
 $('pvDe').onclick = function(){ var d = NAVC.d, m = NAVC.pvModo || 'pe'; if (!d) return; cancelarPrevia(); abrirOrigem(function(){ d.est = null; abrirPrevia(d, m); }); };
 GPS.quieto = true;
 function nortePlanta(){ var c = LOC && LOC.cal; return c ? Math.atan2(-c.ar, c.ai) + Math.PI / 2 : 0; } // ângulo do norte real no desenho
-function alternarNorte(){ NAVC.norte = !NAVC.norte; try { localStorage.setItem('gts_norte', NAVC.norte ? '1' : '0'); } catch (e) {} $('btBussola').classList.toggle('norte', NAVC.norte); legenda(NAVC.norte ? '🧭 Mapa com o <b>norte para cima</b>.' : '🧭 O mapa <b>gira na direção do caminho</b>, como nos apps de GPS.', '', 2000); }
+function alternarNorte(){ NAVC.norte = !NAVC.norte; try { localStorage.setItem('gts_norte', NAVC.norte ? '1' : '0'); } catch (e) {} $('btBussola').classList.toggle('norte', NAVC.norte); legenda(NAVC.norte ? '🧭 Mapa com o <b>norte para cima</b>.' : '🧭 O mapa <b>gira</b> na direção do caminho (fora da rota, junto com o celular).', '', 2000); }
 $('btBussola').classList.toggle('norte', NAVC.norte);
 addEventListener('keydown', function(e){
   if (e.target && e.target.tagName === 'INPUT') return;
@@ -2795,10 +2795,12 @@ function navLivre(){
   var nav = $('nav');
   if (NAVC.modo !== 'livre'){ if (NAVC.modo === 'previa'){ fecharPrevia(); if (M.hidden) PAUSA = false; } NAVC.modo = 'livre'; }
   document.body.classList.remove('navegando');
-  ['navEta', 'navAlerta', 'navDepois', 'btBussola'].forEach(function(id){ $(id).classList.add('esc'); });
+  ['navEta', 'navAlerta', 'navDepois'].forEach(function(id){ $(id).classList.add('esc'); });
+  var temB = LOC.on && LOC.segue && bussolaAng() != null; $('btBussola').classList.toggle('esc', !temB); if (temB) $('btBussola').firstChild.style.transform = 'rotate(' + (-CAM.rot + nortePlanta()).toFixed(3) + 'rad)';
+  if (temB && !BUS.avisou && !NAVC.norte){ BUS.avisou = true; legenda('🧭 O mapa gira junto com o celular, para bater com o que está à sua frente. Toque na bússola para deixar o norte para cima.', '', 4800); }
   nav.classList.remove('esc', 'recalc'); nav.classList.add('livre'); NAV.rotaRef = null; NAV.prox = null;
   if (NAV.estado !== 'livre'){ NAV.estado = 'livre'; $('navDist').textContent = 'Pesquisar local'; $('navTxt').textContent = 'Ala, prédio, rua, ônibus… a pé ou de carro'; $('navPath').setAttribute('d', ICONES.busca); $('navSeta').firstChild.style.transform = ''; $('navTopo').setAttribute('aria-label', 'Pesquisar local'); }
-  var de = 'Você está em ' + origemTexto() + ' · toque para escolher o destino';
+  var gpsOk = LOC.on && LOC.segue && LOC.fix && LOC.cal && LOC.fora <= 60, de = (gpsOk ? '📍 ' + ondeFica(JOG.x, JOG.y) : 'Você está em ' + origemTexto()) + ' · toque para escolher o destino';
   if ((T - (NAV.deT || -9) > 0.5 || NAV.deTxt !== $('navTxt').textContent)){ NAV.deT = T; NAV.deTxt = de; $('navTxt').textContent = de; }
 }
 // rua principal da rota ("via Rua 3")
@@ -2937,7 +2939,7 @@ function navPasso(){
 
 /* ---------- câmera de GPS: segue você com o mapa girando; prévia e visão geral enquadram a rota ---------- */
 CAM.ctrl = function(base){
-  var w = GPS.way; if (!w || NAVC.modo === 'livre') return null;
+  var w = GPS.way; if (!w || NAVC.modo === 'livre'){ if (bussolaGira()) return { x:JOG.x, y:JOG.y, z:1, rot:bussolaAng() + Math.PI / 2, ax:0.5, ay:0.56, suave:0.12, sz:0.05, sr:0.12 }; return null; }
   if (NAVC.modo === 'previa' || NAVC.modo === 'geral'){
     var r = GPS.rota, pts = (r ? r.pts : []).concat([[JOG.x, JOG.y], [w.x, w.y]]), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, R = rotNorte(), co = Math.cos(R), si = Math.sin(R);
     pts.forEach(function(p){ var u = p[0] * co + p[1] * si, v = -p[0] * si + p[1] * co; x0 = Math.min(x0, u); y0 = Math.min(y0, v); x1 = Math.max(x1, u); y1 = Math.max(y1, v); }); // caixa já com o norte para cima
@@ -3065,8 +3067,28 @@ function locCalc(){
   if (cal.s < 0.2 || cal.s > 5){ LOC.calErro = 'Os pontos não batem com o desenho (escala ' + cal.s.toFixed(2).replace('.', ',') + '). Confira se tocou no lugar certo de cada ponto.'; return; }
   LOC.cal = cal;
 }
+/* ---------- bússola do celular: para onde o aparelho aponta (parado também) ---------- */
+var BUS = { on:false, ang:null, t:0, avisou:false };
+function bussolaEvento(e){
+  var h = null;
+  if (e.webkitCompassHeading != null && isFinite(e.webkitCompassHeading)) h = e.webkitCompassHeading; // iPhone: graus a partir do norte, sentido horário
+  else if (e.absolute && e.alpha != null && isFinite(e.alpha)) h = 360 - e.alpha; // Android: alfa absoluto, sentido anti-horário
+  if (h == null || !LOC.cal) return;
+  var so = 0; try { so = (screen.orientation && screen.orientation.angle) || window.orientation || 0; } catch (er) {}
+  var r = (h + so) * Math.PI / 180, zx = Math.sin(r), zy = -Math.cos(r), cal = LOC.cal, a = Math.atan2(cal.ai * zx + cal.ar * zy, cal.ar * zx - cal.ai * zy);
+  BUS.ang = BUS.ang == null || performance.now() - BUS.t > 2000 ? a : BUS.ang + angDif(BUS.ang, a) * 0.2; BUS.t = performance.now();
+}
+function bussolaLigar(){
+  var D = window.DeviceOrientationEvent; if (!D) return;
+  if (!BUS.on){ BUS.on = true; if ('ondeviceorientationabsolute' in window) addEventListener('deviceorientationabsolute', bussolaEvento); addEventListener('deviceorientation', bussolaEvento); }
+  if (typeof D.requestPermission === 'function' && !BUS.perm){ try { D.requestPermission().then(function(st){ if (st === 'granted') BUS.perm = true; }).catch(function(){}); } catch (e) {} } // iPhone: só libera num toque; tenta de novo no próximo
+}
+function bussolaAng(){ return BUS.ang != null && performance.now() - BUS.t < 1500 ? BUS.ang : null; }
+function bussolaGira(){ return !NAVC.norte && LOC.on && LOC.segue && !JOG.veh && LOC.fora <= 60 && bussolaAng() != null; } // fora da rota, o mapa gira com o celular
+['btJogar', 'btLocal', 'btBussola'].forEach(function(id){ var b = $(id); if (b) b.addEventListener('click', bussolaLigar); });
 function locNoIframe(){ try { return window.self !== window.top; } catch (e) { return true; } }
 function locLigar(seguir){
+  bussolaLigar();
   if (seguir != null) LOC.segue = seguir;
   if (LOC.on){ locBotao(); return true; }
   LOC.erro = '';
@@ -3133,7 +3155,7 @@ function locPasso(){
   if (f.hd != null && isFinite(f.hd) && f.sp > 0.6){ var h = f.hd * Math.PI / 180, zx = Math.sin(h), zy = -Math.cos(h); LOC.rumo = Math.atan2(cal.ai * zx + cal.ar * zy, cal.ar * zx - cal.ai * zy); }
   else if (LOC.ultX != null && Math.hypot(x - LOC.ultX, y - LOC.ultY) > 3) LOC.rumo = Math.atan2(y - LOC.ultY, x - LOC.ultX);
   if (LOC.ultX == null || Math.hypot(x - LOC.ultX, y - LOC.ultY) > 3){ LOC.ultX = x; LOC.ultY = y; }
-  ang = LOC.rumo;
+  ang = LOC.rumo; var bz = bussolaAng(); if (!v && bz != null) ang = bz; // a pé, o feixe azul mostra para onde o celular aponta
   if (v){ v.x = nx; v.y = ny; v.vel = f.sp != null && isFinite(f.sp) ? f.sp : 0; if (ang != null) v.ang += angDif(v.ang, ang) * 0.15; }
   else if (ang != null) JOG.ang += angDif(JOG.ang, ang) * 0.15;
   JOG.x = nx; JOG.y = ny;
@@ -3473,7 +3495,7 @@ function tourPassos(){
     { el:'@voce', t:'Este é você', x:cel ? 'Toque em qualquer ponto do mapa e o boneco vai sozinho até lá, pelas faixas verdes e travessias zebradas.' : 'Clique em qualquer ponto do mapa e o boneco vai sozinho até lá, pelas faixas verdes e travessias zebradas.' },
     cel ? { el:'#stick', t:'Andar à mão', x:'Arraste o controle redondo para onde quer ir: de leve anda devagar, até a borda anda rápido. Útil dentro dos prédios, onde o GPS some.' }
         : { el:null, t:'Andar pelo teclado', x:'Use as setas ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>; <kbd>Shift</kbd> apressa o passo. Qualquer seta para a caminhada automática.' },
-    { el:'#btBussola', t:'Bússola', x:'Mostra o norte verdadeiro. ' + toque + ' para girar o mapa conforme você anda ou voltar ao norte para cima.' },
+    { el:'#btBussola', t:'Bússola', x:'Mostra o norte verdadeiro. ' + toque + ' para o mapa girar com você (na direção do caminho ou do celular) ou ficar com o norte para cima.' },
     { el:'#btMapa', t:'Mapa grande', x:cel ? 'Abre a planta inteira: arraste, faça pinça para aproximar e toque num ponto para ir até lá.' : 'Abre a planta inteira (atalho <kbd>M</kbd>): arraste, use a rodinha e clique num ponto para ir até lá.' },
     { el:'#btMenu', t:'Menu', x:'Ajuda, calibrar o GPS, compartilhar com colegas e mais.' + (cel ? '' : ' Atalho: <kbd>Esc</kbd>.') }
   ];
@@ -3532,7 +3554,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = 'a6dd3ea48ec8';
+var VERSAO = '92fced2ea5dd';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0, mexeu = false;
