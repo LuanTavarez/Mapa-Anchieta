@@ -271,6 +271,8 @@
   #btLocal{ color:#fff; } #btLocal svg{ display:block; margin:auto; }
   #btLocal.on{ color:#7fd6ff; } #btLocal.segue{ background:#00b0f0; border-color:#fff; color:#001E50; } #btLocal.erro{ border-color:#ff6b66; color:#ff8a85; }
   #btLocal.busca svg{ animation:pisca 1s steps(2) infinite; }
+  #btLocal{ position:relative; } #btLocal[class*="q-"]::after{ content:''; position:absolute; right:4px; bottom:4px; width:9px; height:9px; border-radius:50%; border:1.5px solid #001E50; }
+  #btLocal.q-bom::after{ background:#3ddc84; } #btLocal.q-medio::after{ background:#ffc400; } #btLocal.q-fraco::after{ background:#ff6b66; } #btLocal.q-perdido::after{ background:#9aa3b5; }
   #mapaAviso{ position:absolute; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 16px); width:min(460px, calc(100vw - 24px)); box-sizing:border-box; display:flex; align-items:center; gap:10px; padding:10px 10px 10px 16px; border-radius:18px; background:#fff; color:#001E50; font:700 16px/1.25 var(--f-hud); box-shadow:0 8px 24px rgba(0,0,0,.5); }
   #mapaAviso span{ flex:1; min-width:0; } #mapaAviso button{ flex:none; height:40px; padding:0 14px; border-radius:20px; border:2px solid #d5d8de; background:#fff; color:#001E50; font:800 14px var(--f-hud); }
   .locSt{ display:flex; gap:10px; align-items:flex-start; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:10px 12px; margin:6px 0 4px; line-height:1.4; color:#fff; }
@@ -2169,7 +2171,7 @@ function htmlComoUsar(dev){
     '<div><b>Zoom e direção</b>' + (cel ? 'Junte ou afaste <b>dois dedos</b> no mapa para afastar ou aproximar' : 'Use a <b>rodinha do mouse</b> no mapa para afastar ou aproximar') + ' (◎ volta ao normal). O mapa fica com o <b>norte para cima</b>, como nos apps de mapa; na rota, ele gira na direção do caminho (🧭 troca).</div>' +
     '<div><b>Mapa grande</b>' + (cel ? 'Botão 🗺️: arraste com um dedo, aproxime com dois (pinça) e toque num ponto para ir até lá.' : 'Botão 🗺️ ou <kbd>M</kbd>: arraste com o mouse, use a rodinha para aproximar e clique num ponto para ir até lá.') + '</div>' +
     '<div><b>Rota segura</b>A pé: faixa verde e travessia só na faixa zebrada. Veículos: 20 km/h, fora das faixas verdes e da produção.</div>' +
-    (cel ? '<div class="extra"><b>📍 GPS do celular</b>Deixe a <b>Localização</b> do celular ligada. Ao ar livre a precisão é de uns 5 a 10 m; dentro dos prédios o sinal pode sumir: aí, ande tocando no mapa.</div>' +
+    (cel ? '<div class="extra"><b>📍 GPS do celular</b>Deixe a <b>Localização</b> do celular ligada. Ao ar livre a precisão é de uns 5 a 10 m; dentro dos prédios o sinal pode sumir: aí, ande tocando no mapa. A bolinha no botão ◎ mostra o sinal: 🟢 bom, 🟡 médio, 🔴 fraco, ⚪ sem sinal.</div>' +
            '<div class="extra"><b>📲 Ter na tela inicial</b>Android (Chrome): menu ⋮ › <b>Adicionar à tela inicial</b>. iPhone (Safari): <b>Compartilhar</b> › <b>Adicionar à Tela de Início</b>.</div>'
          : '<div class="extra"><b>⌨️ Atalhos</b><kbd>G</kbd> destinos · <kbd>M</kbd> mapa grande · <kbd>Esc</kbd> fecha a janela ou abre o menu · setas param a caminhada automática.</div>' +
            '<div class="extra"><b>💻 Instalar no computador</b>Chrome ou Edge: ícone de instalar (⊕) na barra de endereço, ou menu ⋮ › <b>Instalar</b>.</div>') +
@@ -2508,7 +2510,7 @@ function origemGps(depois){
   if (!M.hidden) fechar();
   if (!LOC.cal){ locModal('Para usar o GPS como ponto de partida, o mapa precisa ser calibrado uma vez (abaixo). Enquanto isso, escolha onde você está na lista ou tocando no mapa.'); return; }
   if (!locLigar(true)){ abrirDestinos(null, { origem:true, depois:depois, aviso:LOC.erro }); return; }
-  LOC.aoAchar = function(){ ORIG = null; descerAPe(); depoisOrigem(depois); };
+  LOC.aoAcharT = Date.now(); LOC.aoAchar = function(){ ORIG = null; descerAPe(); depoisOrigem(depois); };
   LOC.aoFalhar = function(msg){ abrirDestinos(null, { origem:true, depois:depois, aviso:msg }); };
   if (!(LOC.fix && Date.now() - LOC.fix.t < 15000)) legenda('📍 Procurando seu sinal de GPS…', '', 4000);
 }
@@ -2879,7 +2881,7 @@ function navPasso(){
   if (dt0 > 12 || !segue) tr.length = 0;
   if (dt0 > 1 && segue){ tr.push([JOG.x, JOG.y]); for (var ti = tr.length - 1, Lt = 0; ti > 0; ti--){ Lt += dist(tr[ti][0], tr[ti][1], tr[ti - 1][0], tr[ti - 1][1]); if (Lt > 14){ tr.splice(0, ti - 1); break; } } }
   if (pronta && NAV.rotaRef !== r){
-    if (segue && NAV.prevL != null){ var andou = dist(JOG.x, JOG.y, NAV.prevX, NAV.prevY); if (r.L > NAV.prevL - andou + 18 && T > NAV.recalcAte + 4){ NAV.recalcAte = T + 1.6; NAV.ditos = []; falar('Recalculando a rota.', true); } }
+    if (segue && NAV.prevL != null){ var andou = dist(JOG.x, JOG.y, NAV.prevX, NAV.prevY); if (r.L > NAV.prevL - andou + 18 && T > NAV.recalcAte + 4 && !(LOC.on && LOC.segue && LOC.fix && LOC.fix.acc > 25)){ NAV.recalcAte = T + 1.6; NAV.ditos = []; falar('Recalculando a rota.', true); } }
     NAV.prevL = segue ? r.L : null; NAV.prevX = JOG.x; NAV.prevY = JOG.y;
     var tb = tr.slice(0, -1), off = 0, q0;
     for (q0 = 1; q0 < tb.length; q0++) off += dist(tb[q0][0], tb[q0][1], tb[q0 - 1][0], tb[q0 - 1][1]);
@@ -3049,7 +3051,7 @@ function locCarregar(){
   locCalc();
 }
 function locParaMapa(la, lo, cal){ cal = cal || LOC.cal; var e = (lo - cal.lo0) * cal.kx, n = -(la - cal.la0) * cal.ky; return { x:cal.ar * e - cal.ai * n + cal.br, y:cal.ai * e + cal.ar * n + cal.bi }; }
-function locCalc(){
+function locCalc(){ gpsFiltroZerar();
   var P = LOC.pts.length >= 2 && ehDono() ? LOC.pts : CAL_PLANTA; /* colegas: sempre a calibração oficial */ LOC.oficial = P === CAL_PLANTA; LOC.cal = null; LOC.calErro = ''; if (P.length < 2) return; // sem 2 pontos próprios, vale a calibração oficial
   var la0 = 0, lo0 = 0; P.forEach(function(p){ la0 += p.la; lo0 += p.lo; }); la0 /= P.length; lo0 /= P.length;
   var kx = Math.cos(la0 * Math.PI / 180) * 111320, ky = 110540, zm = [0, 0], wm = [0, 0];
@@ -3095,7 +3097,7 @@ function locLigar(seguir){
   if (!navigator.geolocation) LOC.erro = 'Este navegador não informa a localização.';
   else if (window.isSecureContext === false) LOC.erro = 'O GPS só funciona com o mapa aberto por um endereço https://.';
   if (LOC.erro){ LOC.segue = false; locBotao(); return false; }
-  LOC.on = true; LOC.primeiro = false; LOC.ultX = null; LOC.rumo = null;
+  LOC.on = true; LOC.primeiro = false; LOC.ultX = null; LOC.rumo = null; gpsFiltroZerar();
   try { LOC.id = navigator.geolocation.watchPosition(locFix, locErro, { enableHighAccuracy:true, maximumAge:1000, timeout:30000 }); }
   catch (e){ LOC.on = false; LOC.segue = false; LOC.erro = 'O navegador bloqueou a localização nesta página.'; }
   locBotao(); return LOC.on;
@@ -3109,6 +3111,7 @@ function locFix(p){
   var c = p.coords, f = { la:c.latitude, lo:c.longitude, acc:c.accuracy != null && isFinite(c.accuracy) ? c.accuracy : 999, hd:c.heading, sp:c.speed, t:Date.now() };
   if (!isFinite(f.la) || !isFinite(f.lo)) return;
   LOC.fix = f; LOC.erro = ''; LOC.hist.push(f); if (LOC.hist.length > 15) LOC.hist.shift();
+  if (LOC.cal) gpsFiltro(f);
   if (!LOC.primeiro){ LOC.primeiro = true;
     if (LOC.cal){ var q = locParaMapa(f.la, f.lo), fora = locForaDist(q);
       legenda(fora > 60 ? '📍 Sinal de GPS recebido. Você está <b>fora da planta</b>, a ' + fmtReal(fora) + ' dela.' : '📍 Achei você: <b>' + esc(ondeFica(Math.max(1, Math.min(MW - 1, q.x)), Math.max(1, Math.min(MH - 1, q.y)))) + '</b> (±' + Math.round(f.acc) + ' m).', fora > 60 ? 'alerta' : 'ok', 4200); }
@@ -3136,35 +3139,86 @@ function locBotao(){
   var b = $('btLocal'); if (!b) return;
   b.classList.toggle('on', LOC.on); b.classList.toggle('segue', LOC.on && LOC.segue); b.classList.toggle('erro', !!LOC.erro);
   b.classList.toggle('busca', LOC.on && !LOC.fix);
-  b.title = LOC.erro ? 'GPS: ' + LOC.erro : !LOC.cal ? 'Minha localização: falta calibrar o mapa' : LOC.on && LOC.segue ? 'Seguindo seu GPS' : 'Mostrar onde estou (GPS)';
+  var qq = LOC.on ? gpsQualidade() : ''; ['bom', 'medio', 'fraco', 'perdido'].forEach(function(n){ b.classList.toggle('q-' + n, qq === n); });
+  b.title = LOC.erro ? 'GPS: ' + LOC.erro : !LOC.cal ? 'Minha localização: falta calibrar o mapa' : LOC.on && LOC.segue ? 'Seguindo seu GPS' + (LOC.fix ? ' · ' + ({ bom:'sinal bom', medio:'sinal médio', fraco:'sinal fraco', perdido:'sem sinal agora' })[qq] + ' (±' + Math.round(LOC.fix.acc) + ' m)' : '') : 'Mostrar onde estou (GPS)';
 }
+/* ---------- filtro do GPS ----------
+   O GPS do celular pula de 3 a 15 m entre uma leitura e outra (e às vezes 50 m ou mais perto de prédios).
+   Aqui: (1) cada leitura pesa conforme a precisão dela; (2) saltos impossíveis para quem anda são descartados;
+   (3) entre uma leitura e outra (1 s) a posição continua andando na velocidade medida, sem trancos;
+   (4) a pé, um ponto que cai no meio da rua ou dentro do prédio é puxado para a faixa verde mais próxima. */
+var GF = null;
+function gpsFiltroZerar(){ GF = null; }
+function gpsFiltro(f){
+  var cal = LOC.cal, s = cal.s, q = locParaMapa(f.la, f.lo), R = Math.max(3, f.acc) * s, R2 = R * R, t = f.t / 1000, veic = !!JOG.veh;
+  if (!GF || t - GF.t > 25 || !isFinite(GF.x)){ GF = { x:q.x, y:q.y, vx:0, vy:0, P:R2, t:t, rej:0, n:1 }; return; }
+  var dt = Math.max(0.05, Math.min(5, t - GF.t)), px = GF.x + GF.vx * dt, py = GF.y + GF.vy * dt, Qa = (veic ? 3 : 1.2) * s * dt, Pp = GF.P + Qa * Qa;
+  var dx = q.x - px, dy = q.y - py, d = Math.hypot(dx, dy), vmax = (veic ? 30 : 7) * s; // 7 m/s ≈ correndo; 30 m/s de carro
+  // salto: longe demais para o tempo que passou e fora da margem de erro das duas leituras
+  if (d > vmax * dt + 3 * Math.sqrt(Pp + R2) && GF.rej < 4){ GF.rej++; /*DBG*/GF.ultRej = d / s;
+    return; }
+  if (GF.rej >= 4 && d > 40 * s){ GF = { x:q.x, y:q.y, vx:0, vy:0, P:R2, t:t, rej:0, n:1 }; return; } // 5 leituras seguidas no novo lugar: ele é real (saiu do prédio, trocou de antena)
+  GF.rej = 0; GF.n++;
+  var K = Pp / (Pp + R2); GF.x = px + K * dx; GF.y = py + K * dy; GF.P = (1 - K) * Pp;
+  var sp = f.sp != null && isFinite(f.sp) ? f.sp : null;
+  if (sp != null && f.hd != null && isFinite(f.hd) && sp > 0.6){ var h = f.hd * Math.PI / 180, zx = Math.sin(h), zy = -Math.cos(h), a = Math.atan2(cal.ai * zx + cal.ar * zy, cal.ar * zx - cal.ai * zy), vv = sp * s;
+    GF.vx += (Math.cos(a) * vv - GF.vx) * 0.6; GF.vy += (Math.sin(a) * vv - GF.vy) * 0.6; }
+  else { var kv = Math.min(0.5, K) / dt; GF.vx += dx * kv * 0.5; GF.vy += dy * kv * 0.5; }
+  var v = Math.hypot(GF.vx, GF.vy), lim = veic ? 30 * s : 3 * s;
+  if (sp != null && sp < 0.3 || v < 0.25 * s){ GF.vx *= 0.3; GF.vy *= 0.3; } // parado: não deixa a posição "escorregar"
+  else if (v > lim){ GF.vx *= lim / v; GF.vy *= lim / v; }
+  GF.t = t;
+}
+function gpsEstimativa(){ // posição agora, prevista a partir da última leitura (no máximo 2 s à frente)
+  if (!GF) return null; var dt = Math.max(0, Math.min(2, Date.now() / 1000 - GF.t));
+  return { x:GF.x + GF.vx * dt, y:GF.y + GF.vy * dt, sigma:Math.sqrt(GF.P) / LOC.cal.s };
+}
+function gpsEncaixe(x, y, acc){ // a pé: rua, prédio ou fora do mapa → faixa verde/travessia mais perto; de carro: → rua
+  if (!GPS.terr) return null;
+  var veic = !!JOG.veh, ok = veic ? [0, 0, 1, 1, 0, 1, 0, 0] : [0, 1, 1, 0, 0, 0, 0, 0], c = gpsCelula(x, y), t0 = GPS.terr[c.j * GPS.GW + c.i];
+  if (ok[t0]) return null;
+  if (veic && (t0 === 2 || t0 === 6) || !veic && t0 === 5) return null; // pátio: pode estar ali mesmo
+  var raio = (t0 === 6 ? Math.min(6, Math.max(4, acc || 0)) : Math.min(10, Math.max(5, acc || 0))) * LOC.cal.s, /* área aberta: só puxa se a faixa estiver bem perto */ rc = Math.ceil(raio / GPS.GS), best = null, bd = raio * raio;
+  for (var j = Math.max(0, c.j - rc); j <= Math.min(GPS.GH - 1, c.j + rc); j++) for (var i = Math.max(0, c.i - rc); i <= Math.min(GPS.GW - 1, c.i + rc); i++){
+    if (!ok[GPS.terr[j * GPS.GW + i]]) continue; var cx = (i + 0.5) * GPS.GS, cy = (j + 0.5) * GPS.GS, dd = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+    if (dd < bd){ bd = dd; best = { x:cx, y:cy }; } }
+  return best;
+}
+function gpsQualidade(){ var f = LOC.fix; if (!f) return ''; var idade = (Date.now() - f.t) / 1000; return idade > 12 ? 'perdido' : f.acc <= 12 ? 'bom' : f.acc <= 30 ? 'medio' : 'fraco'; }
 function locPasso(){
   if (MAPA_PICK && $('mapaG').hidden) locPickCancelar();
   var f = LOC.fix; LOC.q = null;
+  if (LOC.on && T - (LOC.botT || -9) > 1){ LOC.botT = T; locBotao(); }
   if (!LOC.on || !f || !LOC.cal) return;
   var q = locParaMapa(f.la, f.lo), fora = locForaDist(q); LOC.q = q; LOC.fora = fora;
   if (!LOC.segue || PAUSA) return;
   if (fora > 60 && LOC.aoAchar){ locFalhou('Seu GPS indica que você está fora da planta, a ' + fmtReal(fora) + ' dela. Escolha onde você está na lista ou tocando no mapa.'); return; }
   if (fora > 60){ locAviso('fora', '📍 Você está <b>fora da planta</b>, a ' + fmtReal(fora) + ' dela. O mapa volta a seguir você quando entrar.', 25); return; }
-  if (f.acc > 50) locAviso('fraco', '📍 Sinal de GPS fraco (±' + Math.round(f.acc) + ' m). Dentro de prédios a posição pode pular.', 45);
+  if (gpsQualidade() === 'perdido') locAviso('perdido', '📍 Sem sinal de GPS há ' + Math.round((Date.now() - f.t) / 1000) + ' s (comum dentro de prédios). A posição no mapa pode estar atrasada.', 40);
+  else if (f.acc > 50) locAviso('fraco', '📍 Sinal de GPS fraco (±' + Math.round(f.acc) + ' m). Dentro de prédios a posição pode pular.', 45);
   var inp = entrada();
   if (Math.hypot(inp.x, inp.y) > 0.3){ LOC.segue = false; locBotao(); legenda('📍 Você moveu o boneco, então o mapa parou de seguir seu GPS. Toque em ◎ para voltar.', '', 3600); return; }
-  var x = Math.max(1, Math.min(MW - 1, q.x)), y = Math.max(1, Math.min(MH - 1, q.y)), v = JOG.veh, ang = null, cal = LOC.cal;
-  var d = Math.hypot(x - JOG.x, y - JOG.y), k = d > 40 ? 1 : 0.12, nx = JOG.x + (x - JOG.x) * k, ny = JOG.y + (y - JOG.y) * k;
+  if (LOC.aoAchar && f.acc > 35 && Date.now() - (LOC.aoAcharT || 0) < 12000){ locAviso('precisao', '📍 Melhorando a precisão do GPS (±' + Math.round(f.acc) + ' m)…', 3); return; } // a 1ª leitura costuma vir da rede (±100 m): espera um pouco a do satélite
+  var es = gpsEstimativa() || q, gx = es.x, gy = es.y, enc = gpsEncaixe(gx, gy, f.acc); LOC.encaixe = !!enc; if (enc){ gx = enc.x; gy = enc.y; }
+  var x = Math.max(1, Math.min(MW - 1, gx)), y = Math.max(1, Math.min(MH - 1, gy)), v = JOG.veh, ang = null, cal = LOC.cal;
+  var agora = performance.now(), dtq = Math.min(0.1, Math.max(0.005, (agora - (LOC.passoT || agora - 16)) / 1000)); LOC.passoT = agora;
+  var d = Math.hypot(x - JOG.x, y - JOG.y), k = d > 40 ? 1 : Math.min(1, 0.15 * dtq * 60), passo = ((v ? 30 : 3) + d / cal.s * 0.8) * cal.s * dtq; // o boneco desliza: nunca pula mais que uma passada
+  if (k < 1 && d * k > passo) k = passo / d;
+  var nx = JOG.x + (x - JOG.x) * k, ny = JOG.y + (y - JOG.y) * k;
   // rumo: bússola de movimento do GPS (andando/dirigindo) ou direção dos últimos 3 m percorridos
   if (f.hd != null && isFinite(f.hd) && f.sp > 0.6){ var h = f.hd * Math.PI / 180, zx = Math.sin(h), zy = -Math.cos(h); LOC.rumo = Math.atan2(cal.ai * zx + cal.ar * zy, cal.ar * zx - cal.ai * zy); }
   else if (LOC.ultX != null && Math.hypot(x - LOC.ultX, y - LOC.ultY) > 3) LOC.rumo = Math.atan2(y - LOC.ultY, x - LOC.ultX);
   if (LOC.ultX == null || Math.hypot(x - LOC.ultX, y - LOC.ultY) > 3){ LOC.ultX = x; LOC.ultY = y; }
   ang = LOC.rumo; var bz = bussolaAng(); if (!v && bz != null) ang = bz; // a pé, o feixe azul mostra para onde o celular aponta
-  if (v){ v.x = nx; v.y = ny; v.vel = f.sp != null && isFinite(f.sp) ? f.sp : 0; if (ang != null) v.ang += angDif(v.ang, ang) * 0.15; }
+  if (v){ v.x = nx; v.y = ny; v.vel = f.sp != null && isFinite(f.sp) ? f.sp : GF ? Math.hypot(GF.vx, GF.vy) / cal.s : 0; if (ang != null) v.ang += angDif(v.ang, ang) * 0.15; }
   else if (ang != null) JOG.ang += angDif(JOG.ang, ang) * 0.15;
   JOG.x = nx; JOG.y = ny;
   if (LOC.aoAchar){ var cb = LOC.aoAchar; LOC.aoAchar = null; JOG.x = x; JOG.y = y; CAM.x = x; CAM.y = y; cb(); }
 }
 function locHalo(c, k){
   if (!LOC.on || !LOC.segue || !LOC.fix || !LOC.cal || LOC.fora > 60) return;
-  var r = Math.max(1, LOC.fix.acc * LOC.cal.s);
-  c.fillStyle = 'rgba(0,176,240,.10)'; c.strokeStyle = 'rgba(0,176,240,.5)'; c.lineWidth = Math.max(0.1, 1.4 * k);
+  var es = gpsEstimativa(), m = Math.min(LOC.fix.acc, es ? Math.max(3, es.sigma * 1.5) : 999), r = Math.max(1, m * LOC.cal.s), perd = gpsQualidade() === 'perdido';
+  c.fillStyle = perd ? 'rgba(160,160,160,.12)' : 'rgba(0,176,240,.10)'; c.strokeStyle = perd ? 'rgba(170,170,170,.6)' : 'rgba(0,176,240,.5)'; c.lineWidth = Math.max(0.1, 1.4 * k);
   c.beginPath(); c.arc(JOG.x, JOG.y, r, 0, 7); c.fill(); c.stroke();
 }
 /* escolher um ponto no mapa grande ("toque onde você está") */
@@ -3554,7 +3608,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '92fced2ea5dd';
+var VERSAO = '4c274a9a0484';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0, mexeu = false;
