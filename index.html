@@ -77,6 +77,11 @@
   #cine.on::before, #cine.on::after{ height:9vh; }
   #flash{ position:fixed; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 50%, rgba(255,40,40,0) 40%, rgba(255,40,40,.55) 100%); opacity:0; transition:opacity .5s; }
   #flash.on{ opacity:1; transition:none; }
+  #rastro{ position:fixed; z-index:6; right:max(12px, env(safe-area-inset-right,0px)); bottom:calc(env(safe-area-inset-bottom,0px) + 92px); display:flex; align-items:center; gap:7px; padding:7px 12px 7px 10px; border-radius:20px; border:1px solid rgba(196,92,255,.7); background:rgba(28,8,48,.86); color:#fff; font:600 13px Barlow, sans-serif; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  #rastro i{ width:10px; height:10px; border-radius:50%; background:#c45cff; animation:rastroPulso 1.6s ease-in-out infinite; }
+  #rastro span{ color:#e2b8ff; font-weight:500; } #rastro.pausa i{ background:#9aa3b5; animation:none; }
+  #rastro.esc{ display:none; }
+  @keyframes rastroPulso{ 50%{ opacity:.35; } }
 
   /* ---------- controles de toque ---------- */
   #toque{ position:fixed; inset:0; pointer-events:none; }
@@ -436,7 +441,7 @@
   <p id="pvResumo">Calculando a rota…</p>
   <div class="pvAcoes"><button type="button" id="pvVoltar" class="pvSec">‹ Lista</button><button type="button" id="pvIniciar" class="pvIni">▶ Iniciar</button></div>
 </div>
-<div id="flash"></div><div id="banner"><h1 id="banTit"></h1><p id="banSub"></p></div>
+<button type="button" id="rastro" class="esc" aria-label="Rastreando seu caminho"><i></i><b>Rastreando</b><span id="rastroTxt"></span></button><div id="flash"></div><div id="banner"><h1 id="banTit"></h1><p id="banSub"></p></div>
 <div id="mapaG" hidden><canvas id="mapaCv"></canvas><div id="mapaAviso" class="esc" role="status"><span id="mapaAvisoTxt"></span><button type="button" id="mapaAvisoX">Cancelar</button></div><div id="mapaTopo"><div><h2><i><svg viewBox="0 0 1000 1000" role="img" aria-label="Volkswagen"><use href="#vwNeg"/></svg></i>Planta Anchieta</h2><p><span style="color:#ffd23f">● missões</span> <span style="color:#00b0f0">● objetivo</span> <span style="color:#38d26b">▲ você</span> <span style="color:#7fa8ff">■ ônibus</span> <span>toque para marcar destino no GPS</span> <span>arraste e use + / −</span></p></div><div class="mapaBts"><button type="button" id="mapaMenos" aria-label="Afastar">−</button><button type="button" id="mapaMais" aria-label="Aproximar">+</button><button type="button" id="mapaFecha" aria-label="Fechar mapa">✕</button></div></div></div>
 <div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 
@@ -1449,6 +1454,7 @@ function desenharMapa(){
   x.save(); x.translate(W / 2, H / 2); x.rotate(-R); x.scale(z, z); x.translate(-MV.x, -MV.y); x.imageSmoothingEnabled = true; x.drawImage(MAPA, 0, 0, MW, MH); x.restore();
   function P(wx, wy){ var dx = wx - MV.x, dy = wy - MV.y; return [W / 2 + (dx * co + dy * si) * z, H / 2 + (-dx * si + dy * co) * z]; }
   function eixo(w, h){ var a = w >= h ? Math.atan2(-si, co) : Math.atan2(co, si); if (a > Math.PI / 2) a -= Math.PI; if (a <= -Math.PI / 2) a += Math.PI; return a; } // direção do lado comprido, sem ficar de cabeça para baixo
+  if (typeof rastroMapa === 'function') rastroMapa(x, P, z);
   gpsMapa(x, P, z);
   x.textAlign = 'center';
   PONTOS.forEach(function(p){ var q = P(p.x, p.y); x.fillStyle = '#5b8def'; rr(x, q[0] - 7, q[1] - 7, 14, 14, 3); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = '#fff'; x.font = '800 9px "Barlow Condensed", Arial'; x.fillText('BUS', q[0], q[1] + 3);
@@ -2168,6 +2174,7 @@ function htmlComoUsar(dev){
     '<div><b>Siga o GPS</b>O painel azul mostra a próxima curva e quantos metros faltam. A voz avisa as curvas (🔊 liga e desliga). Saiu da rota? Ele refaz o caminho.</div>' +
     (cel ? '<div><b>Ande tocando no mapa</b>Toque em qualquer ponto: o boneco vai sozinho até lá pelas faixas verdes e travessias. Para andar à mão, arraste o <b>controle redondo</b> no canto: de leve anda devagar, até a borda anda rápido.</div>'
          : '<div><b>Ande clicando no mapa</b>Clique em qualquer ponto: o boneco vai sozinho até lá pelas faixas verdes e travessias. Para andar à mão, use as setas ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> (<kbd>Shift</kbd> apressa o passo).</div>') +
+    '<div><b>Rastrear meu caminho</b>Menu ☰ › <b>🛰️ Rastrear meu caminho</b>: o GPS fica ligado, a tela não apaga e o caminho que você fez aparece em roxo no mapa, com distância e tempo. Fica salvo só neste aparelho.</div>' +
     '<div><b>Zoom e direção</b>' + (cel ? 'Junte ou afaste <b>dois dedos</b> no mapa para afastar ou aproximar' : 'Use a <b>rodinha do mouse</b> no mapa para afastar ou aproximar') + ' (◎ volta ao normal). O mapa fica com o <b>norte para cima</b>, como nos apps de mapa; na rota, ele gira na direção do caminho (🧭 troca).</div>' +
     '<div><b>Mapa grande</b>' + (cel ? 'Botão 🗺️: arraste com um dedo, aproxime com dois (pinça) e toque num ponto para ir até lá.' : 'Botão 🗺️ ou <kbd>M</kbd>: arraste com o mouse, use a rodinha para aproximar e clique num ponto para ir até lá.') + '</div>' +
     '<div><b>Rota segura</b>A pé: faixa verde e travessia só na faixa zebrada. Veículos: 20 km/h, fora das faixas verdes e da produção.</div>' +
@@ -2273,7 +2280,7 @@ function abrirAjuda(){
   var g = pains[1].querySelector('.grade'); g.classList.add('passos'); g.insertAdjacentHTML('beforebegin', htmlDisp()); ligarAjuda(pains[1]);
   if (APP.aviso){ var av = document.createElement('div'); av.className = 'avisoMarca'; av.textContent = APP.aviso; document.querySelector('#telaTitulo .credito').insertAdjacentElement('afterend', av); }
   var leg = document.querySelector('#mapaTopo p');
-  leg.innerHTML = '<span style="color:#ff6b66">● destino</span> <span style="color:#6aa4ff">━ rota</span> <span style="color:#ff9800">━ sem faixa</span> <span style="color:#38d26b">▲ você</span> <span style="color:#7fa8ff">■ ônibus</span> <span>toque no mapa para ir até lá</span>';
+  leg.innerHTML = '<span style="color:#ff6b66">● destino</span> <span style="color:#6aa4ff">━ rota</span> <span style="color:#ff9800">━ sem faixa</span> <span style="color:#38d26b">▲ você</span> <span id="legRastro" style="color:#d28bff;display:none">━ seu caminho</span> <span style="color:#7fa8ff">■ ônibus</span> <span>toque no mapa para ir até lá</span>';
 })();
 
 /* ---------- lista de destinos: por Ala, a pé ou de carro ---------- */
@@ -2668,6 +2675,7 @@ abrirMenu = function(){
   $('pNorte').onclick = function(){ alternarNorte(); fechar(); };
   $('pPort').onclick = function(){ fechar(); respawn('portaria'); };
   $('pLoc').onclick = function(){ locModal(); };
+  $('pLoc').insertAdjacentHTML('afterend', '<button class="pequeno sec" id="pRast">' + (RAST.on ? '🛰️ Rastreando · parar' : '🛰️ Rastrear meu caminho') + '</button>'); $('pRast').onclick = abrirRastro;
   $('pAjuda').onclick = abrirAjuda; $('pComp').onclick = abrirCompartilhar;
   $('pComp').insertAdjacentHTML('afterend', '<button class="pequeno sec" id="pPlanta">🏭 Conhecendo a planta</button>'); $('pPlanta').onclick = abrirPlanta;
   if (DONO.ok){ $('pComp').insertAdjacentHTML('afterend', '<button class="pequeno sec" id="pDono">' + (ehDono() ? '👑 Dono' : '👁 Vendo como usuário · 👑 Dono') + '</button>'); $('pDono').onclick = abrirDono; }
@@ -2998,6 +3006,7 @@ gpsDesenhar = function(c, vb){
   if (INTRO) return;
   var r = GPS.rota, w = GPS.way, A = GPS.alvo, k = 1 / CAM.s, pe = !JOG.veh, i;
   c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  rastroDesenhar(c, k);
   if (r && A && A.tipo === 'way' && r.pts.length > 1){
     if (pe){ var esp = Math.max(1.6, 12 * k), raio = Math.max(0.38, 3.2 * k), acc = 0, prox = esp * 0.6;
       c.fillStyle = '#2f7bff'; c.strokeStyle = '#fff'; c.lineWidth = Math.max(0.1, 1.3 * k);
@@ -3111,7 +3120,7 @@ function locFix(p){
   var c = p.coords, f = { la:c.latitude, lo:c.longitude, acc:c.accuracy != null && isFinite(c.accuracy) ? c.accuracy : 999, hd:c.heading, sp:c.speed, t:Date.now() };
   if (!isFinite(f.la) || !isFinite(f.lo)) return;
   LOC.fix = f; LOC.erro = ''; LOC.hist.push(f); if (LOC.hist.length > 15) LOC.hist.shift();
-  if (LOC.cal) gpsFiltro(f);
+  if (LOC.cal){ gpsFiltro(f); rastroPonto(f); }
   if (!LOC.primeiro){ LOC.primeiro = true;
     if (LOC.cal){ var q = locParaMapa(f.la, f.lo), fora = locForaDist(q);
       legenda(fora > 60 ? '📍 Sinal de GPS recebido. Você está <b>fora da planta</b>, a ' + fmtReal(fora) + ' dela.' : '📍 Achei você: <b>' + esc(ondeFica(Math.max(1, Math.min(MW - 1, q.x)), Math.max(1, Math.min(MH - 1, q.y)))) + '</b> (±' + Math.round(f.acc) + ' m).', fora > 60 ? 'alerta' : 'ok', 4200); }
@@ -3183,6 +3192,89 @@ function gpsEncaixe(x, y, acc){ // a pé: rua, prédio ou fora do mapa → faixa
     if (!ok[GPS.terr[j * GPS.GW + i]]) continue; var cx = (i + 0.5) * GPS.GS, cy = (j + 0.5) * GPS.GS, dd = (cx - x) * (cx - x) + (cy - y) * (cy - y);
     if (dd < bd){ bd = dd; best = { x:cx, y:cy }; } }
   return best;
+}
+/* ---------- rastrear meu caminho: GPS sempre ligado, tela acesa e trajeto gravado neste aparelho ---------- */
+var RAST = { on:false, seg:[], t0:0, wl:null, salvoT:0, saiuT:0 };
+(function(){ try { var rs = JSON.parse(localStorage.getItem('gts_rastro') || 'null'); if (!rs || !Array.isArray(rs.seg)) return;
+  RAST.seg = rs.seg.filter(Array.isArray).map(function(sg){ return sg.filter(function(p){ return Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]) && isFinite(p[2]); }); }).filter(function(sg){ return sg.length; });
+  RAST.t0 = +rs.t0 || 0; var u = rastroUltimo(); RAST.on = !!rs.on && !!u && Date.now() / 1000 - u[2] < 12 * 3600; // parado há mais de 12 h: não retoma sozinho
+} catch (e) {} })();
+function rastroUltimo(){ var sg = RAST.seg[RAST.seg.length - 1]; return sg ? sg[sg.length - 1] : null; }
+function rastroSalvar(ja){ var t = Date.now(); if (!ja && t - RAST.salvoT < 5000) return; RAST.salvoT = t;
+  for (var n = 0; n < 3; n++){ try { localStorage.setItem('gts_rastro', JSON.stringify({ on:RAST.on, t0:RAST.t0, seg:RAST.seg })); return; } catch (e) { rastroCortar(Math.floor(rastroPontos() / 2)); } } }
+function rastroPontos(){ return RAST.seg.reduce(function(a, sg){ return a + sg.length; }, 0); }
+function rastroCortar(n){ while (n > 0 && RAST.seg.length){ var sg = RAST.seg[0], k = Math.min(n, sg.length); sg.splice(0, k); n -= k; if (!sg.length) RAST.seg.shift(); } }
+function rastroMetros(){ var L = 0; RAST.seg.forEach(function(sg){ for (var i = 1; i < sg.length; i++) L += Math.hypot(sg[i][0] - sg[i - 1][0], sg[i][1] - sg[i - 1][1]); }); return L * ESCALA; }
+function rastroSegundos(){ var u = rastroUltimo(); if (!u) return 0; var fim = RAST.on ? Date.now() / 1000 : u[2]; return Math.max(0, fim - (RAST.t0 || RAST.seg[0][0][2])); }
+function fmtDuracao(s){ var m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + ' h ' + (m % 60) + ' min' : m ? m + ' min' : Math.round(s) + ' s'; }
+function rastroPonto(f){ // chamado a cada leitura aceita pelo filtro
+  if (!RAST.on || !LOC.cal || !GF || Math.abs(GF.t - f.t / 1000) > 0.01 || f.acc > 40) return;
+  var es = { x:GF.x, y:GF.y }, enc = gpsEncaixe(es.x, es.y, f.acc); if (enc) es = enc;
+  if (locForaDist(es) > 60) return;
+  var t = Math.round(f.t / 1000), x = Math.round(es.x * 10) / 10, y = Math.round(es.y * 10) / 10, u = rastroUltimo(), d = u ? Math.hypot(x - u[0], y - u[1]) * ESCALA : 0;
+  if (!u || t - u[2] > 90 || d > 80) RAST.seg.push([[x, y, t]]); // muito tempo sem sinal (tela desligada, prédio): começa um novo trecho
+  else if (d >= Math.max(4, f.acc * 0.7)) RAST.seg[RAST.seg.length - 1].push([x, y, t]);
+  else return;
+  if (rastroPontos() > 9000) rastroCortar(500);
+  rastroSalvar(false); rastroChip();
+}
+function rastroTela(){ // mantém a tela acesa: com a tela apagada o navegador pausa o GPS
+  if (!RAST.on || RAST.wl || document.hidden || !navigator.wakeLock) return;
+  try { navigator.wakeLock.request('screen').then(function(w){ RAST.wl = w; w.addEventListener('release', function(){ RAST.wl = null; }); }).catch(function(){}); } catch (e) {}
+}
+function rastroSoltarTela(){ if (RAST.wl) try { RAST.wl.release(); } catch (e) {} RAST.wl = null; }
+document.addEventListener('visibilitychange', function(){
+  if (!RAST.on) return;
+  if (document.hidden){ RAST.saiuT = Date.now(); rastroSalvar(true); return; }
+  rastroTela(); if (!LOC.on) locLigar(LOC.segue);
+  if (RAST.saiuT && Date.now() - RAST.saiuT > 60000) legenda('🛰️ Com a tela desligada ou em outro app, o celular pausa o GPS. O trecho desse tempo fica <b>em branco</b> no seu caminho.', '', 5200);
+  RAST.saiuT = 0;
+});
+function rastroLigar(novo){
+  if (novo || !RAST.seg.length){ RAST.seg = []; RAST.t0 = Date.now() / 1000; }
+  if (!LOC.cal){ locModal('Para rastrear seu caminho, o mapa precisa estar calibrado com o GPS.'); return; }
+  if (!locLigar(LOC.on ? LOC.segue : true)){ locModal(); return; }
+  RAST.on = true; rastroTela(); rastroSalvar(true); rastroChip();
+  legenda('🛰️ <b>Rastreando seu caminho.</b> O GPS fica ligado e a tela não apaga. Deixe o mapa aberto: com a tela desligada o celular pausa o GPS.', 'ok', 5600);
+}
+function rastroParar(){ RAST.on = false; rastroSoltarTela(); rastroSalvar(true); rastroChip(); }
+function rastroApagar(){ RAST.on = false; RAST.seg = []; RAST.t0 = 0; rastroSoltarTela(); rastroSalvar(true); rastroChip(); }
+function rastroChip(){
+  var el = $('rastro'); if (!el) return; var tem = RAST.on;
+  el.classList.toggle('esc', !tem || $('hud').classList.contains('esc'));
+  if (!tem) return;
+  var q = LOC.on ? gpsQualidade() : 'perdido', txt = fmtReal(rastroMetros()) + ' · ' + fmtDuracao(rastroSegundos()) + (q === 'perdido' || !LOC.fix ? ' · sem sinal' : '');
+  if ($('rastroTxt').textContent !== txt) $('rastroTxt').textContent = txt; el.classList.toggle('pausa', q === 'perdido' || !LOC.fix);
+}
+setInterval(function(){ if (RAST.on){ rastroChip(); if (!RAST.wl) rastroTela(); } }, 1000);
+function abrirRastro(){
+  var tem = RAST.seg.length > 0, n = rastroPontos();
+  abrir('<div class="tag">GPS</div><h3>🛰️ Rastrear meu caminho</h3>' +
+    (tem ? '<div class="resumo"><div><b>' + fmtReal(rastroMetros()) + '</b><span>percorridos</span></div><div><b>' + fmtDuracao(rastroSegundos()) + '</b><span>' + (RAST.on ? 'rastreando' : 'de duração') + '</span></div>' + (RAST.seg.length > 1 ? '<div><b>' + RAST.seg.length + '</b><span>trechos (com intervalos sem sinal)</span></div>' : '') + '</div>' : '') +
+    '<p>' + (RAST.on ? 'O GPS está ligado e o seu caminho aparece em <b style="color:#c45cff">roxo</b> no mapa.' : 'Liga o GPS e desenha em <b style="color:#c45cff">roxo</b> no mapa por onde você passou, com a distância e o tempo.') + '</p>' +
+    '<p class="extra">Fica salvo só neste celular. Deixe o mapa aberto na tela (ela não apaga sozinha enquanto rastreia): com a tela desligada ou em outro app, o navegador pausa o GPS e esse trecho fica em branco.</p>' +
+    '<div class="linha">' + (RAST.on ? '<button class="pequeno" id="rPar">⏹ Parar</button>' : '<button class="pequeno" id="rIni">' + (tem ? '▶ Continuar' : '▶ Começar') + '</button>' + (tem ? '<button class="pequeno sec" id="rNovo">Começar outro</button>' : '')) +
+    (tem ? '<button class="pequeno sec" id="rVer">🗺️ Ver no mapa</button>' : '') + (tem && !RAST.on ? '<button class="pequeno sec" id="rApa">🗑 Apagar</button>' : '') + '<button class="pequeno sec" data-fecha>Fechar</button></div>');
+  var b;
+  if ((b = $('rPar'))) b.onclick = function(){ rastroParar(); abrirRastro(); };
+  if ((b = $('rIni'))) b.onclick = function(){ fechar(); rastroLigar(false); };
+  if ((b = $('rNovo'))) b.onclick = function(){ fechar(); rastroLigar(true); };
+  if ((b = $('rVer'))) b.onclick = function(){ fechar(); alternarMapa(); };
+  if ((b = $('rApa'))) b.onclick = function(){ rastroApagar(); abrirRastro(); };
+  /*DBG*/void n;
+}
+function rastroLinha(c, pts, P, lw){ c.beginPath(); for (var i = 0; i < pts.length; i++){ var q = P(pts[i][0], pts[i][1]); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); } c.strokeStyle = 'rgba(40,0,70,.75)'; c.lineWidth = lw * 1.9; c.stroke(); c.strokeStyle = '#c45cff'; c.lineWidth = lw; c.stroke(); }
+function rastroDesenhar(c, k){ // no mapa principal (coordenadas do mundo)
+  if (!RAST.seg.length) return; var id = function(x, y){ return [x, y]; }, lw = Math.max(0.6, 4.5 * k);
+  RAST.seg.forEach(function(sg){ if (sg.length > 1) rastroLinha(c, sg, id, lw); });
+  var a = RAST.seg[0][0]; c.fillStyle = '#fff'; c.strokeStyle = '#c45cff'; c.lineWidth = Math.max(0.3, 2.4 * k); c.beginPath(); c.arc(a[0], a[1], Math.max(0.9, 6 * k), 0, 7); c.fill(); c.stroke();
+}
+function rastroMapa(c, P, z){ // no mapa grande
+  var lg = $('legRastro'); if (lg) lg.style.display = RAST.seg.length ? '' : 'none';
+  if (!RAST.seg.length) return; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  RAST.seg.forEach(function(sg){ if (sg.length > 1) rastroLinha(c, sg, P, Math.max(2.5, 1.6 * z)); });
+  var a = P(RAST.seg[0][0][0], RAST.seg[0][0][1]); c.fillStyle = '#fff'; c.strokeStyle = '#c45cff'; c.lineWidth = 3; c.beginPath(); c.arc(a[0], a[1], 6, 0, 7); c.fill(); c.stroke();
+  c.font = '700 11px Barlow, sans-serif'; c.fillStyle = '#e2b8ff'; c.textAlign = 'left'; c.fillText('início', a[0] + 9, a[1] + 4); c.restore();
 }
 function gpsQualidade(){ var f = LOC.fix; if (!f) return ''; var idade = (Date.now() - f.t) / 1000; return idade > 12 ? 'perdido' : f.acc <= 12 ? 'bom' : f.acc <= 30 ? 'medio' : 'fraco'; }
 function locPasso(){
@@ -3389,6 +3481,10 @@ function locPedirAjuda(tipo){ // mostra o passo a passo agora, ou assim que a te
 }
 function gpsAoAbrir(){ if (!MODO_MAPA || /semgps/.test(location.hash) || locNoIframe() || LOC.on || !navigator.geolocation) return; LOC.pediuAoAbrir = true; locLigar(true); }
 $('btJogar').addEventListener('click', gpsAoAbrir);
+$('btJogar').addEventListener('click', function(){ if (!RAST.on) return; setTimeout(function(){ // estava rastreando quando fechou: continua
+  if (!LOC.on && !locLigar(true)){ RAST.on = false; rastroSalvar(true); return; }
+  rastroTela(); rastroChip(); legenda('🛰️ Continuando a rastrear seu caminho (' + fmtReal(rastroMetros()) + ' até agora).', 'ok', 4200); }, 2600); });
+$('rastro').onclick = abrirRastro;
 /* =====================================================================
    ANDAR: toque/clique no mapa = o boneco vai sozinho pelo caminho seguro
    (A* na grade do GPS com o custo "a pé": faixa verde e travessia zebrada)
@@ -3608,7 +3704,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '4c274a9a0484';
+var VERSAO = '4e800af050fe';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0, mexeu = false;
