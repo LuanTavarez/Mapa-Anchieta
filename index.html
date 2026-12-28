@@ -81,6 +81,8 @@
   #rastro i{ width:10px; height:10px; border-radius:50%; background:#c45cff; animation:rastroPulso 1.6s ease-in-out infinite; }
   #rastro span{ color:#e2b8ff; font-weight:500; } #rastro.pausa i{ background:#9aa3b5; animation:none; }
   #rastro.esc{ display:none; }
+  #btCentro{ position:fixed; z-index:6; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom,0px) + 140px); padding:9px 16px; border-radius:22px; border:1px solid rgba(255,255,255,.6); background:#fff; color:#001E50; font:700 14px Barlow, sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.4); }
+  #btCentro.esc{ display:none; }
   @keyframes rastroPulso{ 50%{ opacity:.35; } }
 
   /* ---------- controles de toque ---------- */
@@ -441,7 +443,7 @@
   <p id="pvResumo">Calculando a rota…</p>
   <div class="pvAcoes"><button type="button" id="pvVoltar" class="pvSec">‹ Lista</button><button type="button" id="pvIniciar" class="pvIni">▶ Iniciar</button></div>
 </div>
-<button type="button" id="rastro" class="esc" aria-label="Rastreando seu caminho"><i></i><b>Rastreando</b><span id="rastroTxt"></span></button><div id="flash"></div><div id="banner"><h1 id="banTit"></h1><p id="banSub"></p></div>
+<button type="button" id="btCentro" class="esc" aria-label="Voltar o mapa para você">⌖ Voltar para mim</button><button type="button" id="rastro" class="esc" aria-label="Rastreando seu caminho"><i></i><b>Rastreando</b><span id="rastroTxt"></span></button><div id="flash"></div><div id="banner"><h1 id="banTit"></h1><p id="banSub"></p></div>
 <div id="mapaG" hidden><canvas id="mapaCv"></canvas><div id="mapaAviso" class="esc" role="status"><span id="mapaAvisoTxt"></span><button type="button" id="mapaAvisoX">Cancelar</button></div><div id="mapaTopo"><div><h2><i><svg viewBox="0 0 1000 1000" role="img" aria-label="Volkswagen"><use href="#vwNeg"/></svg></i>Planta Anchieta</h2><p><span style="color:#ffd23f">● missões</span> <span style="color:#00b0f0">● objetivo</span> <span style="color:#38d26b">▲ você</span> <span style="color:#7fa8ff">■ ônibus</span> <span>toque para marcar destino no GPS</span> <span>arraste e use + / −</span></p></div><div class="mapaBts"><button type="button" id="mapaMenos" aria-label="Afastar">−</button><button type="button" id="mapaMais" aria-label="Aproximar">+</button><button type="button" id="mapaFecha" aria-label="Fechar mapa">✕</button></div></div></div>
 <div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 
@@ -1307,6 +1309,11 @@ function desenhar(){
   if (INTRO){ var tq = polyPonto(TOUR, (T * 7) % TOUR_L); alvoX = tq.x; alvoY = tq.y; z = 0.78; suave = 0.03; }
   else if (cc){ alvoX = cc.x; alvoY = cc.y; z = cc.z; rotA = cc.rot || 0; axA = cc.ax || 0.5; ayA = cc.ay || 0.5; suave = cc.suave || 0.12; sz = cc.sz || 0.05; sr = cc.sr || 0.08; }
   else { alvoX = JOG.veh ? JOG.veh.x + Math.cos(JOG.veh.ang) * JOG.veh.vel * 0.6 : JOG.x; alvoY = JOG.veh ? JOG.veh.y + Math.sin(JOG.veh.ang) * JOG.veh.vel * 0.6 : JOG.y; }
+  if (!INTRO && PAN.on){
+    if (PAN.vx || PAN.vy){ PAN.x += PAN.vx; PAN.y += PAN.vy; PAN.vx *= 0.88; PAN.vy *= 0.88; if (Math.hypot(PAN.vx, PAN.vy) < 0.01) PAN.vx = PAN.vy = 0; }
+    PAN.x = Math.max(0, Math.min(MW, PAN.x)); PAN.y = Math.max(0, Math.min(MH, PAN.y));
+    alvoX = PAN.x; alvoY = PAN.y; suave = 1; rotA = PAN.rot; sr = 1; }
+  if (PAN.vis !== PAN.on){ PAN.vis = PAN.on; var bc = document.getElementById('btCentro'); if (bc) bc.classList.toggle('esc', !PAN.on); }
   if (!INTRO) z *= ZOOM.u; // zoom com dois dedos
   CAM.z += (z - CAM.z) * (ZOOM.solto ? sz : 0.35);
   CAM.x += (alvoX - CAM.x) * suave; CAM.y += (alvoY - CAM.y) * suave;
@@ -1434,6 +1441,7 @@ function desenharMini(){
 }
 /* ---------- mapa grande: arrastar, pinça e roda do mouse ---------- */
 var ZOOM = { u:1, solto:true };
+var PAN = { on:false, x:0, y:0, rot:0, vx:0, vy:0, vis:false }; // mapa arrastado com o dedo (solto do boneco até tocar em "voltar para mim")
 var MAPA = null, MPX = 3, MV = { x:MW / 2, y:MH / 2, z:1 };
 function prepararMapa(){ if (MAPA) return; MAPA = document.createElement('canvas'); MAPA.width = Math.round(MW * MPX); MAPA.height = Math.round(MH * MPX); var c = MAPA.getContext('2d'); c.setTransform(MPX, 0, 0, MPX, 0, 0); desenharMundo(c, { x:0, y:0, x2:MW, y2:MH }, true); }
 // norte real para cima (como nos apps de mapa); sem calibração, o desenho como está
@@ -2175,7 +2183,7 @@ function htmlComoUsar(dev){
     (cel ? '<div><b>Ande tocando no mapa</b>Toque em qualquer ponto: o boneco vai sozinho até lá pelas faixas verdes e travessias. Para andar à mão, arraste o <b>controle redondo</b> no canto: de leve anda devagar, até a borda anda rápido.</div>'
          : '<div><b>Ande clicando no mapa</b>Clique em qualquer ponto: o boneco vai sozinho até lá pelas faixas verdes e travessias. Para andar à mão, use as setas ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> (<kbd>Shift</kbd> apressa o passo).</div>') +
     '<div><b>Rastrear meu caminho</b>Menu ☰ › <b>🛰️ Rastrear meu caminho</b>: o GPS fica ligado, a tela não apaga e o caminho que você fez aparece em roxo no mapa, com distância e tempo. Fica salvo só neste aparelho.</div>' +
-    '<div><b>Zoom e direção</b>' + (cel ? 'Junte ou afaste <b>dois dedos</b> no mapa para afastar ou aproximar' : 'Use a <b>rodinha do mouse</b> no mapa para afastar ou aproximar') + ' (◎ volta ao normal). O mapa fica com o <b>norte para cima</b>, como nos apps de mapa; na rota, ele gira na direção do caminho (🧭 troca).</div>' +
+    '<div><b>Mover, zoom e direção</b>' + (cel ? '<b>Arraste com um dedo</b> para olhar em volta; junte ou afaste <b>dois dedos</b> para afastar ou aproximar' : '<b>Arraste com o mouse</b> para olhar em volta; use a <b>rodinha</b> para afastar ou aproximar') + ' (<b>⌖ Voltar para mim</b> ou ◎ centraliza de novo). O mapa fica com o <b>norte para cima</b>, como nos apps de mapa; na rota, ele gira na direção do caminho (🧭 troca).</div>' +
     '<div><b>Mapa grande</b>' + (cel ? 'Botão 🗺️: arraste com um dedo, aproxime com dois (pinça) e toque num ponto para ir até lá.' : 'Botão 🗺️ ou <kbd>M</kbd>: arraste com o mouse, use a rodinha para aproximar e clique num ponto para ir até lá.') + '</div>' +
     '<div><b>Rota segura</b>A pé: faixa verde e travessia só na faixa zebrada. Veículos: 20 km/h, fora das faixas verdes e da produção.</div>' +
     (cel ? '<div class="extra"><b>📍 GPS do celular</b>Deixe a <b>Localização</b> do celular ligada. Ao ar livre a precisão é de uns 5 a 10 m; dentro dos prédios o sinal pode sumir: aí, ande tocando no mapa. A bolinha no botão ◎ mostra o sinal: 🟢 bom, 🟡 médio, 🔴 fraco, ⚪ sem sinal.</div>' +
@@ -2522,7 +2530,7 @@ function origemGps(depois){
   if (!(LOC.fix && Date.now() - LOC.fix.t < 15000)) legenda('📍 Procurando seu sinal de GPS…', '', 4000);
 }
 function abrirPrevia(d, modo, jaMarcado){
-  ZOOM.u = 1;
+  ZOOM.u = 1; PAN.on = false;
   if (!M.hidden) fechar();
   if (!$('mapaG').hidden) alternarMapa();
   if (NAVC.modo === 'previa') restaurarOrigem(); else NAVC.origem = { x:JOG.x, y:JOG.y, veh:JOG.veh };
@@ -2551,7 +2559,7 @@ function restaurarOrigem(){
 }
 function fecharPrevia(){ $('previa').classList.add('esc'); document.body.classList.remove('previa'); }
 function cancelarPrevia(){ fecharPrevia(); GPS.way = null; restaurarOrigem(); NAVC.modo = 'livre'; NAVC.origem = null; PAUSA = false; TEC = {}; }
-function iniciarNav(){ ZOOM.u = 1;
+function iniciarNav(){ ZOOM.u = 1; PAN.on = false;
   var w = GPS.way; if (!w || $('pvIniciar').disabled) return;
   fecharPrevia(); NAVC.modo = 'segue'; NAVC.origem = null; PAUSA = false; TEC = {};
   NAV.ditos = []; NAV.ini = true; NAV.prevL = null; NAV.estac = null; NAV.rumo = null; NAV.alertaVoz = {}; NAV.trilha.length = 0;
@@ -3278,6 +3286,7 @@ function rastroMapa(c, P, z){ // no mapa grande
 }
 function gpsQualidade(){ var f = LOC.fix; if (!f) return ''; var idade = (Date.now() - f.t) / 1000; return idade > 12 ? 'perdido' : f.acc <= 12 ? 'bom' : f.acc <= 30 ? 'medio' : 'fraco'; }
 function locPasso(){
+  if (PAN.on && !INTRO){ var ip = entrada(); if (Math.hypot(ip.x, ip.y) > 0.3) PAN.on = false; }
   if (MAPA_PICK && $('mapaG').hidden) locPickCancelar();
   var f = LOC.fix; LOC.q = null;
   if (LOC.on && T - (LOC.botT || -9) > 1){ LOC.botT = T; locBotao(); }
@@ -3418,7 +3427,7 @@ function locModal(msg){
 }
 $('btLocal').classList.remove('esc');
 $('btLocal').onclick = function(){
-  ZOOM.u = 1;
+  ZOOM.u = 1; PAN.on = false;
   if (LOC.negado && !locNoIframe()){ LOC.erro = ''; LOC.negado = false; LOC.sinalAjuda = false; if (locLigar(true)) legenda('📍 Procurando seu sinal de GPS…', '', 2600); else locAjuda('negado'); return; }
   if (!LOC.cal || LOC.erro){ locModal(); return; }
   if (LOC.on && LOC.segue){ locModal(); return; }
@@ -3485,6 +3494,7 @@ $('btJogar').addEventListener('click', function(){ if (!RAST.on) return; setTime
   if (!LOC.on && !locLigar(true)){ RAST.on = false; rastroSalvar(true); return; }
   rastroTela(); rastroChip(); legenda('🛰️ Continuando a rastrear seu caminho (' + fmtReal(rastroMetros()) + ' até agora).', 'ok', 4200); }, 2600); });
 $('rastro').onclick = abrirRastro;
+$('btCentro').onclick = function(){ PAN.on = false; PAN.vx = PAN.vy = 0; };
 /* =====================================================================
    ANDAR: toque/clique no mapa = o boneco vai sozinho pelo caminho seguro
    (A* na grade do GPS com o custo "a pé": faixa verde e travessia zebrada)
@@ -3614,15 +3624,29 @@ function autoDesenhar(c, k){
 }
 function zoomUsuario(u){ ZOOM.u = Math.max(0.12, Math.min(3, u)); }
 (function(){ // toque/clique curto no mapa (sem arrastar) = ir até lá · dois dedos = aproximar/afastar
-  var ini = null, dedos = {}, pin = null;
+  var ini = null, dedos = {}, pin = null, arr = null;
   function lista(){ return Object.keys(dedos).map(function(k){ return dedos[k]; }); }
+  function podeArrastar(){ return !INTRO && M.hidden && $('mapaG').hidden && !$('hud').classList.contains('esc'); }
+  function panPor(dx, dy){ // move o mapa junto com o dedo (o ponto sob o dedo fica sob o dedo)
+    if (!PAN.on){ PAN.on = true; PAN.x = CAM.x; PAN.y = CAM.y; PAN.rot = CAM.rot; }
+    var s = CAM.s || 1, R = CAM.rot, u = -dx / s, v = -dy / s, wx = u * Math.cos(R) - v * Math.sin(R), wy = u * Math.sin(R) + v * Math.cos(R);
+    PAN.x += wx; PAN.y += wy; PAN.vx = PAN.vy = 0; return [wx, wy];
+  }
   function sep(){ var l = lista(); return Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y); }
   cv.addEventListener('pointerdown', function(e){ dedos[e.pointerId] = { x:e.clientX, y:e.clientY };
     if (lista().length >= 2){ ini = null; pin = { d:sep(), u:ZOOM.u }; ZOOM.solto = false; if (AUTO) pararAuto(); return; }
-    ini = { x:e.clientX, y:e.clientY, t:performance.now(), id:e.pointerId }; });
+    ini = { x:e.clientX, y:e.clientY, t:performance.now(), id:e.pointerId }; arr = { id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, mov:false, v:null, t:performance.now() };
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
   cv.addEventListener('pointermove', function(e){ var p = dedos[e.pointerId]; if (!p) return; p.x = e.clientX; p.y = e.clientY;
-    if (pin && lista().length >= 2 && pin.d > 10) zoomUsuario(pin.u * sep() / pin.d); });
-  function fim(e){ delete dedos[e.pointerId]; if (pin && lista().length < 2){ pin = null; ZOOM.solto = true; } }
+    if (pin && lista().length >= 2 && pin.d > 10){ zoomUsuario(pin.u * sep() / pin.d); return; }
+    if (!arr || arr.id !== e.pointerId || lista().length !== 1 || !podeArrastar()) return;
+    if (!arr.mov && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) > 10){ arr.mov = true; if (AUTO) pararAuto(); } // o mapa alcança o dedo: o ponto tocado fica sob o dedo
+    if (!arr.mov) return;
+    var agora = performance.now(), w = panPor(e.clientX - arr.x, e.clientY - arr.y), dt = Math.max(1, agora - arr.t);
+    arr.v = [w[0] * 16 / dt, w[1] * 16 / dt]; arr.t = agora; arr.x = e.clientX; arr.y = e.clientY; });
+  function fim(e){ delete dedos[e.pointerId]; if (pin && lista().length < 2){ pin = null; ZOOM.solto = true; }
+    if (arr && arr.id === e.pointerId){ if (arr.mov && arr.v && performance.now() - arr.t < 60){ var vl = Math.hypot(arr.v[0], arr.v[1]), mx = 3 / (CAM.z || 1); if (vl > mx){ arr.v[0] *= mx / vl; arr.v[1] *= mx / vl; } PAN.vx = arr.v[0]; PAN.vy = arr.v[1]; } arr = null; }
+    else if (lista().length === 1) arr = null; } // saiu da pinça: o dedo que ficou não arrasta
   cv.addEventListener('pointercancel', function(e){ fim(e); ini = null; });
   cv.addEventListener('wheel', function(e){ e.preventDefault(); zoomUsuario(ZOOM.u * Math.pow(1.0015, -e.deltaY)); }, { passive:false });
   cv.addEventListener('pointerup', function(e){ fim(e);
@@ -3704,7 +3728,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '4e800af050fe';
+var VERSAO = '6668545b30f9';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0, mexeu = false;
