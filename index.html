@@ -692,7 +692,10 @@ maq('banco', 1075, 315, 1081, 316.6); maq('banco', 988, 322.5, 993, 324);
 /* ----- alfinetes do quadro: sem significado (confirmado), não aparecem no mapa ----- */
 var PINOS = [];
 /* ----- saúde: o ambulatório fica na Ala 13 (informado pelo responsável; o ponto exato dentro da Ala não está na planta) ----- */
-PREDIOS.forEach(function(p){ if (p.id === 'posto') p.curto = 'Posto / Oficina'; }); /* nome curto só no desenho do mapa */
+PREDIOS.forEach(function(p){ if (p.id === 'posto') p.curto = 'Posto / Oficina'; });
+/* frente de prédios sem porta desenhada: a rota chega no meio da fachada voltada para a Rua 30 (quadro da planta), e não na quina */
+var FRENTES = { ala19c:[586.8, 117], ala19b:[586.8, 149], ala19a:[586.8, 174], prova:[584, 206] };
+PREDIOS.forEach(function(p){ var f = FRENTES[p.id]; if (f) p.frente = { x:f[0], y:f[1] }; }); /* nome curto só no desenho do mapa */
 var SAUDE = [{ nome:'Ambulatório', ala:'Ala 13', x:815, y:178 }];
 var PONTOS = [
   { nome:'Portaria', x:995, y:298.4 }, { nome:'Ala 0', x:1060, y:298.4 }, { nome:'Ala 02', x:952, y:225.6 }, { nome:'Ala 13', x:770, y:225.6 },
@@ -1545,8 +1548,11 @@ function gpsTerreno(){
   var be = new Uint8Array(W * H); // beira de rua: área aberta colada numa rua (até 2 células)
   for (j = 0; j < H; j++) for (i = 0; i < W; i++){ if (t[j * W + i] !== 6) continue;
     perto: for (var dj = -2; dj <= 2; dj++) for (var di = -2; di <= 2; di++){ var a = i + di, b2 = j + dj; if (a < 0 || b2 < 0 || a >= W || b2 >= H) continue; var tc = t[b2 * W + a]; if (tc === 3 || tc === 2){ be[j * W + i] = 1; break perto; } } }
+  // lado das Alas 19 na Rua 30: não é calçada (a fachada encosta na rua). A pé, segue pela faixa verde do outro lado e atravessa em frente ao prédio
+  SEM_BEIRA.forEach(function(r){ for (var jj = Math.floor(r[1] / g); jj <= Math.floor(r[3] / g); jj++) for (var ii = Math.floor(r[0] / g); ii <= Math.floor(r[2] / g); ii++) if (ii >= 0 && jj >= 0 && ii < W && jj < H) be[jj * W + ii] = 0; });
   GPS.beira = be;
 }
+var SEM_BEIRA = [[584, 90, 588, 224]];
 function gpsBloqueios(){ // sólidos (paredes, prédios, fileiras de carros, portões fechados)
   var W = GPS.GW, H = GPS.GH, g = GPS.GS, b = new Uint8Array(W * H), e = 0.05;
   SOL.forEach(function(s){ if (s.aberto) return;
@@ -1648,6 +1654,7 @@ function gpsEntradas(x, y, bl){
   var pr = null, i, j; for (i = 0; i < PREDIOS.length; i++){ var p = PREDIOS[i]; if (x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h){ pr = p; break; } }
   if (!pr) return null;
   var W = GPS.GW, H = GPS.GH, g = GPS.GS, M = 4, out = [], t = GPS.terr;
+  if (pr.frente){ var fr = gpsEncaixar(pr.frente.x, pr.frente.y, ACEITA_PE, 6, bl); if (fr){ var cf = gpsCelula(fr.x, fr.y), r1 = [{ x:fr.x, y:fr.y, k:cf.j * W + cf.i }]; r1.frente = true; return r1; } }
   var i0 = Math.max(0, Math.floor((pr.x - M) / g)), i1 = Math.min(W - 1, Math.floor((pr.x + pr.w + M) / g)), j0 = Math.max(0, Math.floor((pr.y - M) / g)), j1 = Math.min(H - 1, Math.floor((pr.y + pr.h + M) / g));
   for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++){ var k = j * W + i; if (!ACEITA_PE(t[k]) || bl[k] || t[k] === 3) continue;
     var px = i * g + g / 2, py = j * g + g / 2, dx = Math.max(pr.x - px, 0, px - pr.x - pr.w), dy = Math.max(pr.y - py, 0, py - pr.y - pr.h);
@@ -2440,7 +2447,7 @@ function montarDestinos(){
   G.push({ chave:'ruas', chip:'Ruas', titulo:'Ruas e avenidas', sub:'', itens:ruas });
   // pontos de chegada já encaixados (a pé e de carro)
   var bl = gpsBloqueios();
-  G.forEach(function(g){ g.itens.forEach(function(d){ var pe = gpsEncaixar(d.x, d.y, ACEITA_PE, 80, bl); d.pe = pe; d.entradas = pe && pe.r > 2 ? gpsEntradas(d.x, d.y, bl) : null; d.carro = pe ? gpsPontoCarro(pe.x, pe.y, bl) : null; d.busca = semAcento(d.nome + ' ' + (d.alias || '') + ' ' + (/^ala/.test(g.chave) ? g.titulo + ' ' : '') + d.tipo); d.busca += ' ' + d.busca.replace(/\b0+(\d)/g, '$1'); }); });
+  G.forEach(function(g){ g.itens.forEach(function(d){ var pe = gpsEncaixar(d.x, d.y, ACEITA_PE, 80, bl); d.pe = pe; d.entradas = pe && pe.r > 2 ? gpsEntradas(d.x, d.y, bl) : null; var pc = d.entradas && d.entradas.frente ? d.entradas[0] : pe; d.carro = pc ? gpsPontoCarro(pc.x, pc.y, bl) : null; d.busca = semAcento(d.nome + ' ' + (d.alias || '') + ' ' + (/^ala/.test(g.chave) ? g.titulo + ' ' : '') + d.tipo); d.busca += ' ' + d.busca.replace(/\b0+(\d)/g, '$1'); }); });
   return (DESTINOS = G);
 }
 
@@ -2773,6 +2780,8 @@ function calcularManobras(r, destino){
   var entrou = {};
   for (i = 1; i < n; i++){ var a = lab[i - 1], b = lab[i];
     if (b.k === 'cruz' && a.k !== 'cruz' && !JOG.veh) man.push({ tipo:'cruz', s:acc[i], x:P[i][0], y:P[i][1], rua:b.n });
+    if (b.k === 'rua' && a.k !== 'rua' && a.k !== 'cruz' && !JOG.veh){ // a pé atravessando a rua fora da faixa zebrada (não há outra: ex. Alas 19 na Rua 30)
+      for (var q2 = i; q2 < n && lab[q2].k === 'rua'; q2++); if (q2 < n && lab[q2].k !== 'cruz' && acc[q2] - acc[i] < 14) man.push({ tipo:'cruzSem', s:acc[i], x:P[i][0], y:P[i][1], rua:b.n }); }
     if (b.k === 'predio' && a.k !== 'predio' && !entrou[b.n]){ entrou[b.n] = 1; man.push({ tipo:'entrar', s:acc[i], x:P[i][0], y:P[i][1], nome:b.n }); } }
   man = man.filter(function(m){ return !(m.tipo === 'curva' && m.alvo && m.alvo.k === 'predio' && entrou[m.alvo.n] && man.some(function(e){ return e.tipo === 'entrar' && e.nome === m.alvo.n && e.s < m.s; })); });
   man.sort(function(a, b){ return a.s - b.s; });
@@ -2784,6 +2793,7 @@ function calcularManobras(r, destino){
 function textoManobra(m){
   if (m.tipo === 'chegada') return { t:'Chegada: ' + m.nome, f:'Você chegou: ' + m.nome, rot:0, icone:'chegada' };
   if (m.tipo === 'estac') return { t:'Estacione perto de ' + m.nome, f:'Estacione perto de ' + m.nome + '.', rot:0, icone:'estac' };
+  if (m.tipo === 'cruzSem') return { t:'Atravesse ' + (m.rua ? art(m.rua, 'a', 'o') + ' ' + m.rua + ' ' : 'a rua ') + 'com atenção', f:'Atravesse ' + (m.rua ? art(m.rua, 'a', 'o') + ' ' + m.rua : 'a rua') + ' com atenção: aqui não há faixa zebrada. Pare, olhe para os dois lados e atravesse em linha reta.', rot:0, icone:'cruz' };
   if (m.tipo === 'cruz') return { t:'Atravesse ' + (m.rua ? art(m.rua, 'a', 'o') + ' ' + m.rua + ' ' : '') + 'na faixa zebrada', f:'Atravesse ' + (m.rua ? art(m.rua, 'a', 'o') + ' ' + m.rua + ' ' : '') + 'na faixa zebrada. Olhe para os dois lados.', rot:0, icone:'cruz' };
   if (m.tipo === 'entrar') return { t:'Entre ' + art(m.nome, 'na', 'no') + ' ' + m.nome, f:'Entre ' + art(m.nome, 'na', 'no') + ' ' + m.nome + '.', rot:0, icone:'reto' };
   var a = Math.abs(m.ang), lado = m.ang > 0 ? 'direita' : 'esquerda', base;
@@ -2848,9 +2858,9 @@ function atualizarPrevia(w, r, pronta, Ltot, seg){
   if (NAVC.aviso) h = '⚠ ' + esc(NAVC.aviso);
   else if (!pronta) h = 'Calculando a rota…';
   else { var ch = r === NAV.pvRota ? NAV.pvChave : null;
-    if (!ch){ var via = viaPrincipal(r, !emCarro), cz = NAV.man.filter(function(q){ return q.tipo === 'cruz'; }).length, A = GPS.alvo, resto = A && A.trecho === 'carro' ? dist(A.x, A.y, w.x, w.y) * 1.3 : 0;
+    if (!ch){ var via = viaPrincipal(r, !emCarro), cz = NAV.man.filter(function(q){ return q.tipo === 'cruz'; }).length, czs = NAV.man.filter(function(q){ return q.tipo === 'cruzSem'; }).length, A = GPS.alvo, resto = A && A.trecho === 'carro' ? dist(A.x, A.y, w.x, w.y) * 1.3 : 0;
       var sf = !emCarro ? trechoSemFaixa(r) : null, semTxt = sf && sf.sem * ESCALA > 30 ? (sf.sem > sf.L * 0.6 ? 'Pela lateral das ruas, quase sem faixa verde (em laranja)' : 'Pela faixa verde, com <b>' + fmtDist(sf.sem) + ' sem faixa</b> (em laranja: ande pela lateral)') : '';
-      ch = !emCarro ? (semTxt || 'Pela faixa verde' + (via ? ', ao lado da <b>' + esc(via) + '</b>' : '')) + ' · ' + (cz ? '<b>' + cz + ' travessia' + (cz > 1 ? 's' : '') + '</b> na faixa zebrada' : 'sem atravessar ruas')
+      ch = !emCarro ? (semTxt || 'Pela faixa verde' + (via ? ', ao lado da <b>' + esc(via) + '</b>' : '')) + ' · ' + (cz ? '<b>' + cz + ' travessia' + (cz > 1 ? 's' : '') + '</b> na faixa zebrada' : czs ? '' : 'sem atravessar ruas') + (czs ? (cz ? ' e ' : '') + '<b>' + czs + ' sem faixa zebrada</b> (atravesse com atenção)' : '')
         : 'Pelas ruas internas' + (via ? ', via <b>' + esc(via) + '</b>' : '') + ' · limite <b>20 km/h</b>' + (resto ? ' · estacione e caminhe ~' + fmtDist(resto) : '');
       NAV.pvRota = r; NAV.pvChave = ch; }
     h = ch + '. Chegada às <b>' + horaChegada(seg) + '</b>.'; }
@@ -3728,7 +3738,7 @@ function inicioMapa(){ // primeira abertura: tour; depois, direto para a lista d
 }
 
 /* ---------- atualização automática: o mesmo link sempre traz a versão mais nova ---------- */
-var VERSAO = '6668545b30f9';
+var VERSAO = 'fccf0ef8477d';
 (function(){
   if (VERSAO.indexOf('/*') === 0 || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
   var avisou = false, ultChk = 0, saiu = 0, mexeu = false;
