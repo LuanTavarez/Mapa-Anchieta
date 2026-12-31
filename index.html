@@ -726,7 +726,7 @@ var TC = veiculo({ id:'tc', nome:'carro zero km', tipo:'carro', x:332, y:164, an
 var CARRINHOS = [[1050, 295.5, 0], [612, 316, 0], [480, 226, 0], [735, 151, Math.PI], [445, 152, 0]].map(function(c, i){
   return veiculo({ id:'cart' + i, nome:'carrinho elétrico', tipo:'carrinho', x:c[0], y:c[1], ang:c[2], comp:2.6, larg:1.4, r:1.4, max:6.6, uso:true, cor:'#f2f4f6' });
 });
-function ia(o, path, cruz, i0){ o.ia = { path:path, i:i0 || 0, cruz:cruz, ping:!!o.ping, dir:1 }; o.x = path[i0 || 0][0]; o.y = path[i0 || 0][1]; return veiculo(o); }
+function ia(o, path, cruz, i0){ o.ia = { path:path, i:i0 || 0, cruz:cruz, ping:!!o.ping, dir:1, faixa:o.faixa || 0 }; o.x = path[i0 || 0][0]; o.y = path[i0 || 0][1]; return veiculo(o); }
 ia({ tipo:'rebocador', cor:'#2f80ed', comp:3.4, larg:1.4, r:1.5 }, [[592.5, 236.5], [978.5, 236.5], [978.5, 330.5], [592.5, 330.5]], 4);
 ia({ tipo:'rebocador', cor:'#2f80ed', comp:3.4, larg:1.4, r:1.5 }, [[981.5, 233.5], [589.5, 233.5], [589.5, 333.5], [981.5, 333.5]], 3.8, 1);
 ia({ tipo:'rebocador', cor:'#2f80ed', comp:3.4, larg:1.4, r:1.5 }, [[978.5, 236.5], [978.5, 330.5], [592.5, 330.5], [592.5, 236.5]], 4, 0);
@@ -734,9 +734,9 @@ ia({ tipo:'empilhadeira', cor:'#ffb020', ping:true }, [[868, 137], [890, 137]], 
 ia({ tipo:'empilhadeira', cor:'#ffb020' }, [[904, 104], [904, 222], [906.5, 222], [906.5, 104]], 2.4, 1);
 ia({ tipo:'agv', cor:'#ff8a3d', comp:2.0, larg:1.2, r:1.1 }, [[606, 262.5], [752, 262.5], [752, 286.5], [606, 286.5]], 1.2);
 ia({ tipo:'agv', cor:'#ff8a3d', comp:2.0, larg:1.2, r:1.1 }, [[606, 262.5], [752, 262.5], [752, 286.5], [606, 286.5]], 1.2, 2);
-ia({ tipo:'carrinho', cor:'#f2f4f6', comp:2.6, larg:1.4, r:1.4, ping:true }, [[600, 159], [842, 159]], 4.2);
-ia({ tipo:'cegonha', cor:'#c23b3b', comp:13, larg:2.6, r:2.4, ping:true }, [[456, 215], [455, 200], [447.5, 170], [432.5, 146], [412.5, 136], [385, 142.5], [340, 154.6], [270, 158.1], [200, 160.6], [135, 166]], 4.5);
-ia({ tipo:'carro', cor:'#d9dde2', camuf:true, comp:4.4, larg:1.9, r:1.9, ping:true }, [[511, 60], [511, 226]], 5);
+ia({ tipo:'carrinho', cor:'#f2f4f6', comp:2.6, larg:1.4, r:1.4, ping:true, faixa:1.25 }, [[600, 160], [842, 160]], 4.2);
+ia({ tipo:'cegonha', cor:'#c23b3b', comp:13, larg:2.6, r:2.4, ping:true, faixa:1.5 }, [[456, 215], [455, 200], [447.5, 170], [432.5, 146], [412.5, 136], [385, 142.5], [340, 154.6], [270, 158.1], [200, 160.6], [135, 166]], 4.5);
+ia({ tipo:'carro', cor:'#d9dde2', camuf:true, comp:4.4, larg:1.9, r:1.9, ping:true, faixa:1.5 }, [[511, 60], [511, 226]], 5);
 /* trânsito da Via Anchieta (só cenário) */
 var TRANSITO = [];
 (function(){ var L = polyComp(RODOVIA.pts), sem = 5; function rnd(){ sem = sem * 16807 % 2147483647; return sem / 2147483647; }
@@ -893,12 +893,18 @@ function dirigir(v, dt, inp){
   // atropelamento de colega
   for (var i = 0; i < NPCS.length; i++){ var n = NPCS[i]; if (dist(v.x, v.y, n.x, n.y) < v.r * 0.8 + 0.35 && Math.abs(v.vel) > 0.8){ acidente('Você atropelou um colega', 'Na fábrica, pedestres e veículos dividem espaço. Respeite a velocidade máxima, buzine nas travessias e pare sempre que houver pessoas na faixa.'); return; } }
 }
+function iaAlvo(v){ // ponto do caminho deslocado para a mão direita (ruas de mão dupla)
+  var p = v.ia.path, i = v.ia.i, a = p[i], f = v.ia.faixa; if (!f || p.length < 2) return a;
+  var j = i - v.ia.dir, sg = 1; if (j < 0 || j >= p.length){ j = i + v.ia.dir; sg = -1; }
+  var dx = (a[0] - p[j][0]) * sg, dy = (a[1] - p[j][1]) * sg, L = Math.hypot(dx, dy) || 1;
+  return [a[0] - dy / L * f, a[1] + dx / L * f];
+}
 function iaVeiculo(v, dt){
-  var p = v.ia.path, alvo = p[v.ia.i], dx = alvo[0] - v.x, dy = alvo[1] - v.y, d = Math.hypot(dx, dy);
+  var p = v.ia.path, alvo = iaAlvo(v), dx = alvo[0] - v.x, dy = alvo[1] - v.y, d = Math.hypot(dx, dy);
   if (d < 1.2){
     if (v.ia.ping){ if (v.ia.i === p.length - 1 || v.ia.i === 0) v.ia.dir *= -1; v.ia.i += v.ia.dir; if (v.ia.i < 0 || v.ia.i >= p.length){ v.ia.dir *= -1; v.ia.i += 2 * v.ia.dir; } }
     else v.ia.i = (v.ia.i + 1) % p.length;
-    alvo = p[v.ia.i]; dx = alvo[0] - v.x; dy = alvo[1] - v.y;
+    alvo = iaAlvo(v); dx = alvo[0] - v.x; dy = alvo[1] - v.y;
   }
   var desejado = Math.atan2(dy, dx);
   v.ang += Math.max(-2.5 * dt, Math.min(2.5 * dt, angDif(v.ang, desejado)));
@@ -1041,13 +1047,13 @@ function desenharMundo(c, vb, det){
   // ruas
   ROADS.forEach(function(r){ if (!vis(vb, r)) return;
     c.fillStyle = '#384050'; c.fillRect(r.x, r.y, r.w, r.h);
-    if (det){ c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 0.14; c.setLineDash([2, 2.5]); c.beginPath();
+    if (det){ c.strokeStyle = 'rgba(255,196,40,.85)'; c.lineWidth = 0.2; c.setLineDash([2, 2.5]); c.beginPath(); // eixo amarelo: todas as ruas são de mão dupla
       if (r.w > r.h){ c.moveTo(r.x, r.y + r.h / 2); c.lineTo(r.x + r.w, r.y + r.h / 2); } else { c.moveTo(r.x + r.w / 2, r.y); c.lineTo(r.x + r.w / 2, r.y + r.h); }
       c.stroke(); c.setLineDash([]); }
   });
   VIAS.forEach(function(v, k){ if (!vis(vb, CX_VIAS[k])) return;
     caminho(c, v.pts); c.strokeStyle = '#384050'; c.lineWidth = v.w; c.stroke();
-    if (det){ c.setLineDash([2, 2.5]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 0.14; c.stroke(); c.setLineDash([]); }
+    if (det){ c.setLineDash([2, 2.5]); c.strokeStyle = 'rgba(255,196,40,.85)'; c.lineWidth = 0.2; c.stroke(); c.setLineDash([]); }
   });
   // nomes das ruas
   if (det) ROADS.forEach(function(r){ if (!vis(vb, r) || r.w * r.h < 120) return; c.save();
@@ -1710,10 +1716,32 @@ function gpsCaminho(alvo){
     if (prox < 0) break; k = prox; var pi = k % W, pj = (k - pi) / W; pts.push([pi * g + g / 2, pj * g + g / 2]);
   }
   pts.push([alvo.x, alvo.y]);
+  if (gpsModo() !== 'pe') pts = maoDireita(pts);
   // suaviza (média móvel) mantendo as pontas
   for (var it = 0; it < 2; it++){ var n = [pts[0]]; for (var m = 1; m < pts.length - 1; m++) n.push([(pts[m - 1][0] + pts[m][0] * 2 + pts[m + 1][0]) / 4, (pts[m - 1][1] + pts[m][1] * 2 + pts[m + 1][1]) / 4]); n.push(pts[pts.length - 1]); pts = n; }
   var L = 0; for (m = 1; m < pts.length; m++) L += Math.hypot(pts[m][0] - pts[m - 1][0], pts[m][1] - pts[m - 1][1]);
   return { pts:pts, L:L };
+}
+
+// todas as ruas da planta são de mão dupla: o trajeto de veículo segue pela faixa da direita
+function maoDireita(pts){
+  var n = pts.length; if (n < 5) return pts;
+  var out = pts.map(function(p){ return [p[0], p[1]]; });
+  for (var m = 2; m < n - 2; m++){
+    var A = pts[Math.max(0, m - 3)], B = pts[Math.min(n - 1, m + 3)], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy); if (L < 1) continue;
+    var x = pts[m][0], y = pts[m][1], feito = false, hz = Math.abs(dx) > Math.abs(dy) * 2, vt = Math.abs(dy) > Math.abs(dx) * 2;
+    for (var q = 0; q < ROADS.length && !feito; q++){ var r = ROADS[q]; if (!dentro(r, x, y, 0)) continue;
+      if (r.w > r.h && hz){ out[m][1] = r.y + r.h / 2 + (dx > 0 ? 1 : -1) * r.h / 4; feito = true; }
+      else if (r.h > r.w && vt){ out[m][0] = r.x + r.w / 2 + (dy > 0 ? -1 : 1) * r.w / 4; feito = true; } }
+    if (feito) continue;
+    for (q = 0; q < VIAS.length && !feito; q++){ var v = VIAS[q];
+      for (var k = 1; k < v.pts.length; k++){ var a = v.pts[k - 1], b = v.pts[k]; if (distSeg(x, y, a[0], a[1], b[0], b[1]) > v.w / 2) continue;
+        var sx = b[0] - a[0], sy = b[1] - a[1], sl = Math.hypot(sx, sy) || 1; sx /= sl; sy /= sl;
+        var al = (dx * sx + dy * sy) / L; if (Math.abs(al) < 0.85) continue; if (al < 0){ sx = -sx; sy = -sy; }
+        var t = Math.max(0, Math.min(sl, (x - a[0]) * (b[0] - a[0]) / sl + (y - a[1]) * (b[1] - a[1]) / sl)), cx = a[0] + (b[0] - a[0]) * t / sl, cy = a[1] + (b[1] - a[1]) * t / sl;
+        out[m] = [cx - sy * v.w / 4, cy + sx * v.w / 4]; feito = true; break; } }
+  }
+  return out;
 }
 
 /* ---------- atualização por quadro ---------- */
@@ -2770,7 +2798,7 @@ function calcularManobras(r, destino){
   for (i = 1; i < n - 1; i++){ var s = acc[i]; if (s < 3 || s > L - 3) continue;
     var d = angDif(rumo(Math.max(0, s - W0), s), rumo(s, Math.min(L, s + W0))); if (Math.abs(d) > 0.5) cand.push({ i:i, s:s, d:d }); }
   for (var c = 0; c < cand.length; ){ var g = [cand[c]]; while (c + 1 < cand.length && cand[c + 1].s - g[g.length - 1].s < 8 && Math.sign(cand[c + 1].d) === Math.sign(g[0].d)){ c++; g.push(cand[c]); } c++;
-    var best = g.reduce(function(a, b){ return Math.abs(b.d) > Math.abs(a.d) ? b : a; }), ang = angDif(rumo(Math.max(0, g[0].s - W0), g[0].s), rumo(g[g.length - 1].s, Math.min(L, g[g.length - 1].s + W0)));
+    var best = g.reduce(function(a, b){ return Math.abs(b.d) > Math.abs(a.d) ? b : a; }), W1 = JOG.veh ? 16 : W0, ang = angDif(rumo(Math.max(0, g[0].s - W1), g[0].s), rumo(g[g.length - 1].s, Math.min(L, g[g.length - 1].s + W1))); // de veículo, janela maior: a troca para a faixa da direita não diminui o ângulo da curva
     if (Math.abs(ang) < 0.45 || best.s > L - 12) continue;
     var antes = rotuloAntes(best.s), depois = rotuloDepois(best.s, best.i);
     if (Math.abs(ang) < 1.0 && (!depois || (antes && antes.n === depois.n))) continue; // só uma curva da mesma rua: não avisa
